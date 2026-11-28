@@ -128,3 +128,25 @@ LOCATION_LABEL_STYLE: Final[str] = (
     f"    font-family: {UI_FONT_FAMILY}, sans-serif; "
     "}"
 )
+
+# Calendar colors (calendar + list widget)
+CALENDAR_MONTH_COLORS: Final[dict[int, str]] = {
+    1: "#1a1a3a",   # Jan
+    2: "#1a2a3a",   # Feb
+    3: "#1a3a2a",   # Mar
+    4: "#2a3a1a",   # Apr
+    5: "#3a2a1a",   # May
+    6: "#3a1a2a",   # Jun
+    7: "#2a1a3a",   # Jul
+    8: "#1a3a3a",   # Aug
+    9: "#3a3a1a",   # Sep
+    10: "#3a1a1a",  # Oct
+    11: "#1a1a4a",  # Nov
+    12: "#2a1a1a",  # Dec
+}
+CALENDAR_WEEKEND_COLOR: Final[str] = "#2a2a4a"
+CALENDAR_TODAY_BORDER_COLOR: Final[str] = "#FFD700"
+CALENDAR_TEXT_COLOR: Final[str] = "#cccccc"
+CALENDAR_MONTH_LABEL_COLOR: Final[str] = "#888888"
+CALENDAR_LIST_TEXT_COLOR: Final[str] = "#cccccc"
+CALENDAR_CELL_SPACING: Final[int] = 4
