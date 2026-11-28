@@ -39,7 +39,7 @@ Empty package marker.
 - Rendered as a vertical list of `QLabel`s (or a single multi-line label).
 - Display-only.
 
-### 5. `lib/calendar/widgets/calendar_group.py` — `CalendarGroupWidget(QWidget)`
+### 5. `lib/calendar/widgets/calendar_group.py` — `CalendarGroupWidget(QWidget)` ✅
 - Groups `CalendarGridWidget` + `CalendarListWidget` vertically in a `QVBoxLayout`.
 - Mirrors the pattern of `WeatherGroupWidget` (a clean grouping so the calendar view is a single unit for the swapping container).
 
@@ -98,7 +98,7 @@ Using `freezegun` (base date `2026-11-25` per AI_GUIDE) + `pytest-qt`:
 - List renders the hardcoded events.
 - Correct number of items.
 
-### 13. `test/lib/calendar/widgets/test_calendar_group.py`
+### 13. `test/lib/calendar/widgets/test_calendar_group.py` ✅
 - Group contains both `CalendarGridWidget` and `CalendarListWidget`.
 
 ## Conventions to follow
