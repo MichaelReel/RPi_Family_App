@@ -6,8 +6,11 @@ A full-screen PyQt6 application for a Raspberry Pi + touch-screen display. It sh
 2. A **weather area** sourced from the UK Met Office DataHub API that **auto-swaps every 5 minutes** (`WEATHER_SWAP_MS`) between:
    - a **4-day forecast card grid** (location label + featured day + 3 secondary days), and
    - an **8-day stats graph** (temperature, rain probability, UV index, and wind).
+3. A **calendar + family events list** that **auto-swaps every 5 minutes** (`WEATHER_SWAP_MS`) between:
+   - a **7×5 calendar grid** (Sunday start, 5 weeks), and
+   - a **family events list** (hardcoded reminders).
 
-   **Click anywhere** on the weather area to swap to the other view immediately.
+   **Click anywhere** on the weather area or calendar to swap to the other view immediately.
 
 ## Documentation
 
