@@ -33,7 +33,7 @@ Empty package marker.
 - No interaction (no mouse handlers).
 - Uses `UI_FONT_FAMILY` for fonts.
 
-### 4. `lib/calendar/widgets/calendar_list.py` — `CalendarListWidget(QWidget)`
+### 4. `lib/calendar/widgets/calendar_list.py` — `CalendarListWidget(QWidget)` ✅
 - A static, hardcoded list of family events/reminders.
 - Data structure: a small list of `(date_str, text)` tuples or a simple dataclass, defined at module level or as a class constant.
 - Rendered as a vertical list of `QLabel`s (or a single multi-line label).
@@ -94,7 +94,7 @@ Using `freezegun` (base date `2026-11-25` per AI_GUIDE) + `pytest-qt`:
 - Month label appears on the first cell shown in the grid for each month (not necessarily the 1st of the month).
 - November and December cells have different background colors.
 
-### 12. `test/lib/calendar/widgets/test_calendar_list.py`
+### 12. `test/lib/calendar/widgets/test_calendar_list.py` ✅
 - List renders the hardcoded events.
 - Correct number of items.
 
