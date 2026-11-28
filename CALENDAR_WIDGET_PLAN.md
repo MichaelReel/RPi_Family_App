@@ -21,7 +21,7 @@ Empty package marker (mirrors `lib/clock/`, `lib/metoffice/`).
 ### 2. `lib/calendar/widgets/__init__.py`
 Empty package marker.
 
-### 3. `lib/calendar/widgets/calendar_grid.py` — `CalendarGridWidget(QWidget)`
+### 3. `lib/calendar/widgets/calendar_grid.py` — `CalendarGridWidget(QWidget)` ✅
 - Builds a 7×5 `QGridLayout` of 35 day cells.
 - **Start date**: the Sunday of the current week (so the current day is always in row 0).
 - Each cell is a `QLabel` (or small `QWidget`) showing:
@@ -85,7 +85,7 @@ CALENDAR_CELL_SPACING: Final[int] = 4
 ### 9. `test/lib/calendar/__init__.py`
 ### 10. `test/lib/calendar/widgets/__init__.py`
 
-### 11. `test/lib/calendar/widgets/test_calendar_grid.py`
+### 11. `test/lib/calendar/widgets/test_calendar_grid.py` ✅
 Using `freezegun` (base date `2026-11-25` per AI_GUIDE) + `pytest-qt`:
 - Grid has 35 cells (7×5).
 - First cell is the Sunday of the current week.

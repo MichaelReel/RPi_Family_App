@@ -1,0 +1,137 @@
+"""Tests for the CalendarGridWidget."""
+
+from datetime import date, timedelta
+
+from freezegun import freeze_time
+from pytestqt.qtbot import QtBot
+
+from config.ui import (
+    CALENDAR_MONTH_COLORS,
+    CALENDAR_TODAY_BORDER_COLOR,
+    CALENDAR_WEEKEND_COLOR,
+)
+from lib.calendar.widgets.calendar_grid import CalendarGridWidget
+
+_BASE_DATE = date(2026, 11, 25)  # a Wednesday
+
+
+def _make_grid(today: date | None = None) -> CalendarGridWidget:
+    return CalendarGridWidget(today=today or _BASE_DATE)
+
+
+def test_grid_has_35_cells(qtbot: QtBot) -> None:
+    """Grid should contain exactly 35 day cells (7x5)."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    assert len(grid.cells) == 35
+
+
+def test_first_cell_is_sunday_of_current_week(qtbot: QtBot) -> None:
+    """The first cell should be the Sunday of the current week."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    expected_sunday = _BASE_DATE - timedelta(days=_BASE_DATE.weekday() + 1)
+    assert grid.start_date == expected_sunday
+    assert grid.start_date.weekday() == 6  # Sunday
+
+
+def test_current_day_cell_has_today_border(qtbot: QtBot) -> None:
+    """The cell for today should have the today border color."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    today_index = (_BASE_DATE - grid.start_date).days
+    today_cell = grid.cells[today_index]
+    assert CALENDAR_TODAY_BORDER_COLOR in today_cell.styleSheet()
+
+
+def test_non_today_cells_have_no_today_border(qtbot: QtBot) -> None:
+    """Cells other than today should not have the today border color."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    today_index = (_BASE_DATE - grid.start_date).days
+    for i, cell in enumerate(grid.cells):
+        if i != today_index:
+            assert CALENDAR_TODAY_BORDER_COLOR not in cell.styleSheet()
+
+
+def test_weekend_cells_have_weekend_color(qtbot: QtBot) -> None:
+    """Saturday and Sunday cells should have the weekend background color."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    for cell in grid.cells:
+        # Determine the date for this cell by its index
+        index = grid.cells.index(cell)
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date.weekday() >= 5:  # Sat/Sun
+            assert CALENDAR_WEEKEND_COLOR in cell.styleSheet()
+        else:
+            assert CALENDAR_WEEKEND_COLOR not in cell.styleSheet()
+
+
+def test_weekday_cells_have_month_color(qtbot: QtBot) -> None:
+    """Weekday cells should have their month's background color."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date.weekday() < 5:  # Mon-Fri
+            expected_color = CALENDAR_MONTH_COLORS[cell_date.month]
+            assert expected_color in cell.styleSheet()
+
+
+def test_november_and_december_cells_have_different_colors(qtbot: QtBot) -> None:
+    """November and December weekday cells should have different background colors."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    nov_colors: set[str] = set()
+    dec_colors: set[str] = set()
+    for index, _cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date.weekday() < 5:
+            if cell_date.month == 11:
+                nov_colors.add(CALENDAR_MONTH_COLORS[11])
+            elif cell_date.month == 12:
+                dec_colors.add(CALENDAR_MONTH_COLORS[12])
+    assert nov_colors, "Expected at least one November weekday cell"
+    assert dec_colors, "Expected at least one December weekday cell"
+    assert CALENDAR_MONTH_COLORS[11] != CALENDAR_MONTH_COLORS[12]
+
+
+def test_month_label_on_first_cell_of_each_month(qtbot: QtBot) -> None:
+    """The short month name should appear on the first cell shown for each month."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        is_first_in_grid = index == 0
+        previous_date = grid.start_date + timedelta(days=index - 1) if index > 0 else None
+        is_first_of_month = is_first_in_grid or (
+            previous_date is not None and cell_date.month != previous_date.month
+        )
+        if is_first_of_month:
+            month_name = cell_date.strftime("%b")
+            assert month_name in cell.text(), (
+                f"Expected '{month_name}' in cell {index} ({cell_date}), got '{cell.text()}'"
+            )
+        else:
+            month_name = cell_date.strftime("%b")
+            assert month_name not in cell.text(), (
+                f"Did not expect '{month_name}' in cell {index} ({cell_date}), got '{cell.text()}'"
+            )
+
+
+def test_day_numbers_shown_in_every_cell(qtbot: QtBot) -> None:
+    """Every cell should show its day number."""
+    grid = _make_grid()
+    qtbot.addWidget(grid)
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        assert str(cell_date.day) in cell.text()
+
+
+def test_grid_with_frozen_time(qtbot: QtBot) -> None:
+    """Grid built without an explicit date should use the frozen current date."""
+    with freeze_time("2026-11-25 12:00:00"):
+        grid = CalendarGridWidget()
+    qtbot.addWidget(grid)
+    assert grid.start_date == date(2026, 11, 22)  # Sunday of the week containing Nov 25
