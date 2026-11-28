@@ -8,7 +8,7 @@
 
 A full-screen PyQt6 application designed for Raspberry Pi + Touch Screen displays. The app shows:
 1. A **live clock** widget (hours, minutes, seconds)
-2. A **weather area** sourced from the UK Met Office DataHub API that auto-swaps every 5 minutes (`WEATHER_SWAP_MS`) between a **4-day forecast card grid** and an **8-day stats graph** (temperature, rain, UV, wind). Clicking the weather area swaps immediately.
+2. A **weather area** sourced from the UK Met Office DataHub API that auto-swaps every 5 minutes (`WEATHER_SWAP_MS`) between a **4-day forecast card grid**, an **8-day stats graph** (temperature, rain, UV, wind), and a **calendar + family events list**. Clicking the weather area swaps immediately.
 
 ### Entry Points
 
@@ -53,6 +53,13 @@ RPi_Family_App/
 │   ├── clock_demo.py                # Standalone clock widget demo
 │   └── icons_demo.py                # Icon loading demo
 ├── lib/
+│   ├── calendar/
+│   │   ├── __init__.py
+│   │   └── widgets/
+│   │       ├── __init__.py
+│   │       ├── calendar_grid.py     # 7x5 calendar grid (Sunday start, 5 weeks)
+│   │       ├── calendar_list.py     # Static family events/reminders list
+│   │       └── calendar_group.py    # Groups grid + list into a single widget
 │   ├── clock/widgets/live_clock.py  # Live clock PyQt6 widget
 │   ├── widgets/swapping_container.py  # Generic auto-swapping page container
 │   └── metoffice/
@@ -71,6 +78,10 @@ RPi_Family_App/
 │           ├── weather_group.py     # Groups location label + 4-day grid
 │           └── weather_graph.py     # 8-day multi-lane stats graph
 └── test/
+    ├── lib/calendar/widgets/
+    │   ├── test_calendar_grid.py    # Calendar grid widget tests
+    │   ├── test_calendar_list.py    # Calendar list widget tests
+    │   └── test_calendar_group.py   # Calendar group widget tests
     ├── lib/clock/test_widget.py     # Clock widget tests
     ├── lib/metoffice/
     │   ├── api/test_schemas.py      # Marshmallow schema tests
@@ -141,6 +152,21 @@ Met Office API (HTTP JSON)
 ---
 
 ## Module Responsibilities
+
+### `lib/calendar/widgets/calendar_grid.py`
+- `CalendarGridWidget` — display-only 7×5 calendar grid (Sunday start, 5 weeks)
+- Each cell shows the day number; the short month name appears on the first cell shown for each month
+- Per-month background colors, distinct weekend (Sat/Sun) coloring, and a distinct border for the current day
+- No interaction (no mouse handlers)
+
+### `lib/calendar/widgets/calendar_list.py`
+- `CalendarListWidget` — display-only vertical list of hardcoded family events/reminders
+- `FamilyEvent` dataclass holds `date_str` and `text`
+- `FAMILY_EVENTS` module-level constant with the default event list
+
+### `lib/calendar/widgets/calendar_group.py`
+- `CalendarGroupWidget` — groups the calendar grid and event list into a single widget
+- Used as a page of the `SwappingContainerWidget`
 
 ### `lib/metoffice/client.py`
 - Makes HTTP GET request to Met Office DataHub API
@@ -239,10 +265,13 @@ Met Office API (HTTP JSON)
 - `test/test_data/metoffice_sitespecific_point_daily/model.py` — `expected_human_report_snapshot` pytest fixture
 
 ### Current Test Coverage
-73 tests across 10 test modules:
+104 tests across 13 test modules:
 
 | Module | Test File | Tests |
 |--------|-----------|-------|
+| `calendar/widgets/calendar_grid.py` | `test/lib/calendar/widgets/test_calendar_grid.py` | 10 |
+| `calendar/widgets/calendar_list.py` | `test/lib/calendar/widgets/test_calendar_list.py` | 4 |
+| `calendar/widgets/calendar_group.py` | `test/lib/calendar/widgets/test_calendar_group.py` | 3 |
 | `clock/widgets/live_clock.py` | `test/lib/clock/test_widget.py` | 1 |
 | `metoffice/api/schemas.py` | `test/lib/metoffice/api/test_schemas.py` | 3 |
 | `metoffice/adapter.py` | `test/lib/metoffice/test_adapter.py` | 8 |

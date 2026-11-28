@@ -7,6 +7,7 @@ from config.ui import (
     CLOCK_DAY_DATE_COLOR,
     CLOCK_SECONDS_COLOR,
 )
+from lib.calendar.widgets.calendar_group import CalendarGroupWidget
 from lib.clock.widgets.live_clock import LiveClockWidget
 from lib.metoffice.weather_source import CachedWeatherSource
 from lib.metoffice.widgets.weather_graph import WeatherGraphWidget
@@ -89,8 +90,9 @@ class MainWindow(QMainWindow):
             report_source=weather_source.get_report,
             bg_color=bg_color,
         )
+        calendar_group = CalendarGroupWidget(bg_color=bg_color)
         return SwappingContainerWidget(
-            pages=[weather_group, weather_graph],
+            pages=[weather_group, weather_graph, calendar_group],
             swap_interval_ms=WEATHER_SWAP_MS,
             bg_color=bg_color,
         )

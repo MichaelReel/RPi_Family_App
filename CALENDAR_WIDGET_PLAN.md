@@ -72,12 +72,12 @@ CALENDAR_CELL_SPACING: Final[int] = 4
 ```
 (Exact hex values are placeholders — to be finalized.)
 
-### 7. `main.py`
+### 7. `main.py` ✅
 - Import `CalendarGroupWidget`.
 - Build it in `_build_weather_section` (or a new `_build_calendar_section` method).
 - Add it as a third page in the `SwappingContainerWidget` pages list.
 
-### 8. `REPOSITORY_GUIDE.md`
+### 8. `REPOSITORY_GUIDE.md` ✅
 - Document the new `lib/calendar/` package (same commit as the changes).
 
 ## New test files
