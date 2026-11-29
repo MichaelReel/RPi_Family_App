@@ -1,6 +1,6 @@
 """Tests for the CalendarGridWidget."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from freezegun import freeze_time
 from pytestqt.qtbot import QtBot
@@ -10,6 +10,7 @@ from config.ui import (
     CALENDAR_TODAY_BORDER_COLOR,
     CALENDAR_WEEKEND_COLOR,
 )
+from lib.calendar.google_client import CalendarEvent
 from lib.calendar.widgets.calendar_grid import CalendarGridWidget
 
 _BASE_DATE = date(2026, 11, 25)  # a Wednesday
@@ -104,7 +105,9 @@ def test_month_label_on_first_cell_of_each_month(qtbot: QtBot) -> None:
     for index, cell in enumerate(grid.cells):
         cell_date = grid.start_date + timedelta(days=index)
         is_first_in_grid = index == 0
-        previous_date = grid.start_date + timedelta(days=index - 1) if index > 0 else None
+        previous_date = (
+            grid.start_date + timedelta(days=index - 1) if index > 0 else None
+        )
         is_first_of_month = is_first_in_grid or (
             previous_date is not None and cell_date.month != previous_date.month
         )
@@ -135,3 +138,72 @@ def test_grid_with_frozen_time(qtbot: QtBot) -> None:
         grid = CalendarGridWidget()
     qtbot.addWidget(grid)
     assert grid.start_date == date(2026, 11, 22)  # Sunday of the week containing Nov 25
+
+
+def _make_event(day: int) -> CalendarEvent:
+    return CalendarEvent(
+        date=date(2026, 11, day),
+        title=f"Event {day}",
+        location="Somewhere",
+        description="A test event",
+        start_time=datetime(2026, 11, day, 9, 0),
+        end_time=datetime(2026, 11, day, 10, 0),
+    )
+
+
+def test_grid_shows_dot_on_event_days(qtbot: QtBot) -> None:
+    """Cells on days with events should contain the event dot."""
+    source = lambda: [_make_event(26), _make_event(28)]  # noqa: E731
+    grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
+    qtbot.addWidget(grid)
+
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date in (date(2026, 11, 26), date(2026, 11, 28)):
+            assert "●" in cell.text(), f"Expected dot on {cell_date}"
+        else:
+            assert "●" not in cell.text(), f"Did not expect dot on {cell_date}"
+
+
+def test_grid_no_dot_on_non_event_days(qtbot: QtBot) -> None:
+    """Cells on days without events should not contain the event dot."""
+    source = lambda: [_make_event(26)]  # noqa: E731
+    grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
+    qtbot.addWidget(grid)
+
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date != date(2026, 11, 26):
+            assert "●" not in cell.text(), f"Did not expect dot on {cell_date}"
+
+
+def test_grid_refresh_updates_dots(qtbot: QtBot) -> None:
+    """Calling refresh() after the source changes should update the dots."""
+    events: list[CalendarEvent] = [_make_event(26)]
+    source = lambda: events  # noqa: E731
+    grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
+    qtbot.addWidget(grid)
+
+    # Initially only Nov 26 has a dot.
+    assert "●" in grid.cells[(_BASE_DATE - grid.start_date).days + 1].text()
+
+    # Change the source to return a different event and refresh.
+    events.clear()
+    events.append(_make_event(28))
+    grid.refresh()
+
+    # Now Nov 28 should have a dot and Nov 26 should not.
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date == date(2026, 11, 28):
+            assert "●" in cell.text()
+        else:
+            assert "●" not in cell.text()
+
+
+def test_grid_no_source_no_dots(qtbot: QtBot) -> None:
+    """Without a report_source, no cells should have an event dot."""
+    grid = CalendarGridWidget(today=_BASE_DATE)
+    qtbot.addWidget(grid)
+    for cell in grid.cells:
+        assert "●" not in cell.text()

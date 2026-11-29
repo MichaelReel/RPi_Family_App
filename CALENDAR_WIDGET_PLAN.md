@@ -120,7 +120,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Patch `lib.calendar.calendar_source.get_calendar_events` (same pattern as
      patching `lib.metoffice.weather_source.get_human_readable_weather`).
 
-## Step 4 — Wire the grid widget to show event dots
+## Step 4 — Wire the grid widget to show event dots ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_grid.py`, `test/lib/calendar/widgets/test_calendar_grid.py`
 
