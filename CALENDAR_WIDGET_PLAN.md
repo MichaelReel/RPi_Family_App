@@ -29,7 +29,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
 | Data flow | Shared `report_source` callable into `CalendarGroupWidget` | Mirrors `FourDayGridWidget`/`CachedWeatherSource`; one fetch per refresh |
 | Env var read | At call-time (not import-time) | Tests can monkeypatch `config.calendar.GOOGLE_SHARED_CALENDAR` |
 
-## Step 1 — Add `icalendar` dependency and config
+## Step 1 — Add `icalendar` dependency and config ✅ DONE
 
 **Files:** `pyproject.toml`, `config/calendar.py` (new), `config/__init__.py`, `config/ui.py`
 

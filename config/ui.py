@@ -82,8 +82,12 @@ FEATURED_DAY_CARD_STYLE: Final[CardStyleConfig] = CardStyleConfig(
     metric_icon_dim=38,
     layout_spacing=12,
     row_spacing=10,
-    date_style=UIElementStyle(font_size="56px", font_weight="bold", text_color="#0000ff"),
-    condition_style=UIElementStyle(font_size="80px", font_weight="500", text_color="#cccccc"),
+    date_style=UIElementStyle(
+        font_size="56px", font_weight="bold", text_color="#0000ff"
+    ),
+    condition_style=UIElementStyle(
+        font_size="80px", font_weight="500", text_color="#cccccc"
+    ),
     metrics_style=UIElementStyle(font_size="38px", text_color="#999999"),
 )
 
@@ -96,8 +100,12 @@ SECONDARY_DAY_CARD_STYLE: Final[CardStyleConfig] = CardStyleConfig(
     metric_icon_dim=16,
     layout_spacing=6,
     row_spacing=8,
-    date_style=UIElementStyle(font_size="14px", font_weight="bold", text_color="#0056b3"),
-    condition_style=UIElementStyle(font_size="20px", font_weight="500", text_color="#cccccc"),
+    date_style=UIElementStyle(
+        font_size="14px", font_weight="bold", text_color="#0056b3"
+    ),
+    condition_style=UIElementStyle(
+        font_size="20px", font_weight="500", text_color="#cccccc"
+    ),
     metrics_style=UIElementStyle(font_size="13px", text_color="#888888"),
 )
 
@@ -131,15 +139,15 @@ LOCATION_LABEL_STYLE: Final[str] = (
 
 # Calendar colors (calendar + list widget)
 CALENDAR_MONTH_COLORS: Final[dict[int, str]] = {
-    1: "#1a1a3a",   # Jan
-    2: "#1a2a3a",   # Feb
-    3: "#1a3a2a",   # Mar
-    4: "#2a3a1a",   # Apr
-    5: "#3a2a1a",   # May
-    6: "#3a1a2a",   # Jun
-    7: "#2a1a3a",   # Jul
-    8: "#1a3a3a",   # Aug
-    9: "#3a3a1a",   # Sep
+    1: "#1a1a3a",  # Jan
+    2: "#1a2a3a",  # Feb
+    3: "#1a3a2a",  # Mar
+    4: "#2a3a1a",  # Apr
+    5: "#3a2a1a",  # May
+    6: "#3a1a2a",  # Jun
+    7: "#2a1a3a",  # Jul
+    8: "#1a3a3a",  # Aug
+    9: "#3a3a1a",  # Sep
     10: "#3a1a1a",  # Oct
     11: "#1a1a4a",  # Nov
     12: "#2a1a1a",  # Dec
@@ -150,3 +158,5 @@ CALENDAR_TEXT_COLOR: Final[str] = "#cccccc"
 CALENDAR_MONTH_LABEL_COLOR: Final[str] = "#888888"
 CALENDAR_LIST_TEXT_COLOR: Final[str] = "#cccccc"
 CALENDAR_CELL_SPACING: Final[int] = 4
+# Colour of the event dot (●) rendered on grid cells that have at least one event.
+CALENDAR_EVENT_DOT_COLOR: Final[str] = "#FFD700"
