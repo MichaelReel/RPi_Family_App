@@ -182,7 +182,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Add `test_list_refresh_updates_events` — call `refresh()` after changing
      the mock source's return value; assert labels update.
 
-## Step 6 — Wire `CalendarGroupWidget` with shared source + timer
+## Step 6 — Wire `CalendarGroupWidget` with shared source + timer ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_group.py`, `test/lib/calendar/widgets/test_calendar_group.py`
 
