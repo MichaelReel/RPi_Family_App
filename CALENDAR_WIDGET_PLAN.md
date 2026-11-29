@@ -207,7 +207,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Add `test_group_no_timer_without_source` — assert no timer when source
      is None.
 
-## Step 7 — Update `main.py`
+## Step 7 — Update `main.py` ✅ DONE
 
 **Files:** `main.py`
 

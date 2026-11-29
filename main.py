@@ -7,6 +7,7 @@ from config.ui import (
     CLOCK_DAY_DATE_COLOR,
     CLOCK_SECONDS_COLOR,
 )
+from lib.calendar.calendar_source import CachedCalendarSource
 from lib.calendar.widgets.calendar_group import CalendarGroupWidget
 from lib.clock.widgets.live_clock import LiveClockWidget
 from lib.metoffice.weather_source import CachedWeatherSource
@@ -90,7 +91,13 @@ class MainWindow(QMainWindow):
             report_source=weather_source.get_report,
             bg_color=bg_color,
         )
-        calendar_group = CalendarGroupWidget(bg_color=bg_color)
+        # Shared cached calendar source — both the grid and list widgets hit
+        # the iCal feed at most once per CALENDAR_REFRESH_MS interval.
+        calendar_source = CachedCalendarSource()
+        calendar_group = CalendarGroupWidget(
+            bg_color=bg_color,
+            report_source=calendar_source.get_events,
+        )
         return SwappingContainerWidget(
             pages=[weather_group, weather_graph, calendar_group],
             swap_interval_ms=WEATHER_SWAP_MS,
