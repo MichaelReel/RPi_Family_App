@@ -151,7 +151,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Add `test_grid_refresh_updates_dots` — call `refresh()` after changing
      the mock source's return value; assert dots update.
 
-## Step 5 — Wire the list widget to show live events
+## Step 5 — Wire the list widget to show live events ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_list.py`, `test/lib/calendar/widgets/test_calendar_list.py`
 

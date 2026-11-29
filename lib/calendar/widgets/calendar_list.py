@@ -1,12 +1,17 @@
 """Static list widget for family events and reminders."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from logging import Logger, getLogger
 from typing import Final
 
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from config.ui import CALENDAR_LIST_TEXT_COLOR, UI_FONT_FAMILY
+from lib.calendar.google_client import CalendarEvent
+
+_LOGGER: Final[Logger] = getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -28,17 +33,34 @@ FAMILY_EVENTS: Final[list[FamilyEvent]] = [
 
 
 class CalendarListWidget(QWidget):
-    """Display-only vertical list of hardcoded family events/reminders."""
+    """Display-only vertical list of family events/reminders.
 
-    def __init__(self, events: list[FamilyEvent] | None = None) -> None:
+    When a `report_source` callable is provided, the list is populated from
+    live `CalendarEvent` objects (falling back to `FAMILY_EVENTS` when the
+    source returns `None` or an empty list). Without a source, the existing
+    `events` / `FAMILY_EVENTS` behaviour is preserved.
+    """
+
+    def __init__(
+        self,
+        events: list[FamilyEvent] | None = None,
+        report_source: Callable[[], list[CalendarEvent] | None] | None = None,
+    ) -> None:
         super().__init__()
-        self._events: list[FamilyEvent] = events if events is not None else FAMILY_EVENTS
+        self._report_source: Callable[[], list[CalendarEvent] | None] | None = (
+            report_source
+        )
+        self._events: list[FamilyEvent] = (
+            events if events is not None else FAMILY_EVENTS
+        )
         self._labels: list[QLabel] = []
         self._build_ui()
+        if self._report_source is not None:
+            self._refresh_events()
 
     @property
     def events(self) -> list[FamilyEvent]:
-        """The list of family events displayed."""
+        """The list of family events displayed (fallback list)."""
         return self._events
 
     @property
@@ -46,16 +68,40 @@ class CalendarListWidget(QWidget):
         """The rendered event labels, in order."""
         return self._labels
 
+    def refresh(self) -> None:
+        """Re-fetch live events and rebuild the labels (called by the group timer)."""
+        self._refresh_events()
+
+    def _refresh_events(self) -> None:
+        """Fetch live events (if a source is set) and rebuild the labels."""
+        if self._report_source is None:
+            return
+
+        try:
+            live_events = self._report_source()
+        except Exception:
+            _LOGGER.exception("Error calling report_source during _refresh_events")
+            return
+
+        if not live_events:
+            self._render_family_events()
+            return
+
+        self._render_live_events(live_events)
+
     def _build_ui(self) -> None:
         """Build the vertical list of event labels."""
         layout: QVBoxLayout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
         self.setLayout(layout)
+        self._layout: QVBoxLayout = layout
 
         for event in self._events:
             label = QLabel(f"{event.date_str}  {event.text}")
-            label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            label.setAlignment(
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+            )
             label.setStyleSheet(
                 f"QLabel {{"
                 f"color: {CALENDAR_LIST_TEXT_COLOR};"
@@ -65,3 +111,44 @@ class CalendarListWidget(QWidget):
             )
             self._labels.append(label)
             layout.addWidget(label)
+
+    def _clear_labels(self) -> None:
+        """Remove all rendered labels from the layout."""
+        for label in self._labels:
+            self._layout.removeWidget(label)
+            label.deleteLater()
+        self._labels.clear()
+
+    def _render_family_events(self) -> None:
+        """Render the hardcoded FAMILY_EVENTS fallback list."""
+        self._clear_labels()
+        for event in self._events:
+            self._add_label(f"{event.date_str}  {event.text}")
+
+    def _render_live_events(self, live_events: list[CalendarEvent]) -> None:
+        """Render live CalendarEvent objects as labels."""
+        self._clear_labels()
+        for event in live_events:
+            self._add_label(self._format_live_event(event))
+
+    def _format_live_event(self, event: CalendarEvent) -> str:
+        """Format a live event as `DD/MM/YYYY — Title (Location)`."""
+        date_str = event.date.strftime("%d/%m/%Y")
+        text = event.title
+        if event.location:
+            text = f"{text} ({event.location})"
+        return f"{date_str}  {text}"
+
+    def _add_label(self, text: str) -> None:
+        """Create a styled label and append it to the layout."""
+        label = QLabel(text)
+        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        label.setStyleSheet(
+            f"QLabel {{"
+            f"color: {CALENDAR_LIST_TEXT_COLOR};"
+            f"font-family: {UI_FONT_FAMILY}, sans-serif;"
+            f"font-size: 16px;"
+            f"}}"
+        )
+        self._labels.append(label)
+        self._layout.addWidget(label)
