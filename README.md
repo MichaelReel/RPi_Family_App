@@ -81,13 +81,26 @@ make check       # lint + typecheck + test
 
 > **Python version:** this app requires **Python 3.11+**. If `python3 --version` on your Pi is below 3.11, install a newer Python first.
 
-If you can't use `uv` on the Pi, install the dependencies with pip instead:
+If you can't use `uv` on the Pi, install the dependencies with pip instead.
+
+> **Note:** `pyqt6` is installed from the system package (`python3-pyqt6`) so its Qt shared libraries are available. The remaining pure-Python dependencies (including `icalendar`) are installed from PyPI via `pip`.
 
 ```sh
 sudo apt update
-sudo apt install -y python3-pyqt6
+sudo apt install -y python3-pyqt6 python3-venv python3-pip
 python3 -m venv .venv --system-site-packages
 source .venv/bin/activate
-pip install -r pyproject.toml
+pip install --upgrade pip
+pip install icalendar marshmallow requests
 python3 main.py
 ```
+
+To update dependencies later (e.g. after a `git pull` that adds a new package), re-run the `pip install` line with the full list from `pyproject.toml`:
+
+```sh
+pip install icalendar marshmallow requests
+```
+
+> **Troubleshooting `ModuleNotFoundError: No module named 'icalendar'`**
+>
+> This means the venv was created before the calendar feature was added and has not been re-synced. Make sure you have the venv activated (`source .venv/bin/activate`) and run `pip install icalendar`. If you use `uv` instead, run `uv sync` from the project root.
