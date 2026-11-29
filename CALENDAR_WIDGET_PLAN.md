@@ -86,7 +86,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
    - `test_filters_events_outside_window` — event 10 days out is excluded.
    - Use `freezegun` (base `2026-11-25`) for all date-dependent tests.
 
-## Step 3 — `CachedCalendarSource` (TTL cache)
+## Step 3 — `CachedCalendarSource` (TTL cache) ✅ DONE
 
 **Files:** `lib/calendar/calendar_source.py` (new), `test/lib/calendar/test_calendar_source.py` (new)
 
