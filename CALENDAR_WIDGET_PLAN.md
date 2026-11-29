@@ -218,7 +218,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
      `CalendarGroupWidget`.
    - Keep the existing `bg_color` parameter.
 
-## Step 8 — Validation checklist
+## Step 8 — Validation checklist ✅ DONE
 
 1. Run `uv add icalendar` (or `pip install icalendar`) to install the new
    dependency.
