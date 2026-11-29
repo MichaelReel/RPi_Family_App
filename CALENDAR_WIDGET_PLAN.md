@@ -52,7 +52,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
    (alongside the existing `CALENDAR_*` constants). This is the colour of the
    event dot rendered on grid cells.
 
-## Step 2 — `GoogleCalendarClient` (fetch + parse)
+## Step 2 — `GoogleCalendarClient` (fetch + parse) ✅ DONE
 
 **Files:** `lib/calendar/google_client.py` (new), `test/lib/calendar/test_google_client.py` (new)
 
