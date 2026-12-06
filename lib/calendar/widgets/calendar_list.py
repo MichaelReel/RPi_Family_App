@@ -8,7 +8,8 @@ from typing import Final
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
-from config.ui import CALENDAR_LIST_TEXT_COLOR, UI_FONT_FAMILY
+from config.ui import CALENDAR_LIST_TEXT_COLOR, CALENDAR_MONTH_COLORS, UI_FONT_FAMILY
+from lib.calendar.event_colors import event_color, event_marker
 from lib.calendar.google_client import CalendarEvent
 
 _LOGGER: Final[Logger] = getLogger(__name__)
@@ -129,7 +130,7 @@ class CalendarListWidget(QWidget):
         """Render live CalendarEvent objects as labels."""
         self._clear_labels()
         for event in live_events:
-            self._add_label(self._format_live_event(event))
+            self._add_live_event_label(event)
 
     def _format_live_event(self, event: CalendarEvent) -> str:
         """Format a live event as `DD/MM/YYYY — Title (Location)`."""
@@ -138,6 +139,32 @@ class CalendarListWidget(QWidget):
         if event.location:
             text = f"{text} ({event.location})"
         return f"{date_str}  {text}"
+
+    def _add_live_event_label(self, event: CalendarEvent) -> None:
+        """Create a month-tinted label with a distinct marker for a live event.
+
+        The row background is the month color of the event's own date (so it
+        matches the event's grid cell), and the leading marker glyph is the
+        same glyph and color used for the event's grid marker.
+        """
+        marker = (
+            f'<span style="color: {event_color(event)};">{event_marker(event)}</span>'
+        )
+        text = f"{marker}  {self._format_live_event(event)}"
+        background = CALENDAR_MONTH_COLORS[event.date.month]
+        label = QLabel(text)
+        label.setTextFormat(Qt.TextFormat.RichText)
+        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        label.setStyleSheet(
+            f"QLabel {{"
+            f"background-color: {background};"
+            f"color: {CALENDAR_LIST_TEXT_COLOR};"
+            f"font-family: {UI_FONT_FAMILY}, sans-serif;"
+            f"font-size: 16px;"
+            f"}}"
+        )
+        self._labels.append(label)
+        self._layout.addWidget(label)
 
     def _add_label(self, text: str) -> None:
         """Create a styled label and append it to the layout."""

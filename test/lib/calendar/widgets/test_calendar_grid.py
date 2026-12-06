@@ -10,6 +10,7 @@ from config.ui import (
     CALENDAR_TODAY_BORDER_COLOR,
     CALENDAR_WEEKEND_COLOR,
 )
+from lib.calendar.event_colors import event_color, event_marker
 from lib.calendar.google_client import CalendarEvent
 from lib.calendar.widgets.calendar_grid import CalendarGridWidget
 
@@ -151,8 +152,8 @@ def _make_event(day: int) -> CalendarEvent:
     )
 
 
-def test_grid_shows_dot_on_event_days(qtbot: QtBot) -> None:
-    """Cells on days with events should contain the event dot."""
+def test_grid_shows_marker_on_event_days(qtbot: QtBot) -> None:
+    """Cells on days with events should contain the event's marker glyph."""
     source = lambda: [_make_event(26), _make_event(28)]  # noqa: E731
     grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
     qtbot.addWidget(grid)
@@ -160,13 +161,41 @@ def test_grid_shows_dot_on_event_days(qtbot: QtBot) -> None:
     for index, cell in enumerate(grid.cells):
         cell_date = grid.start_date + timedelta(days=index)
         if cell_date in (date(2026, 11, 26), date(2026, 11, 28)):
-            assert "●" in cell.text(), f"Expected dot on {cell_date}"
+            event = _make_event(cell_date.day)
+            assert event_marker(event) in cell.text(), f"Expected marker on {cell_date}"
         else:
-            assert "●" not in cell.text(), f"Did not expect dot on {cell_date}"
+            assert "<span" not in cell.text(), f"Did not expect marker on {cell_date}"
 
 
-def test_grid_no_dot_on_non_event_days(qtbot: QtBot) -> None:
-    """Cells on days without events should not contain the event dot."""
+def test_grid_shows_distinct_markers_for_multiple_events_same_day(qtbot: QtBot) -> None:
+    """A day with several events should show a distinct marker per event."""
+    event_a = _make_event(26)
+    event_b = CalendarEvent(
+        date=date(2026, 11, 26),
+        title="Second event same day",
+        location="Somewhere",
+        description="A test event",
+        start_time=datetime(2026, 11, 26, 14, 0),
+        end_time=datetime(2026, 11, 26, 15, 0),
+    )
+    source = lambda: [event_a, event_b]  # noqa: E731
+    grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
+    qtbot.addWidget(grid)
+
+    index = (date(2026, 11, 26) - grid.start_date).days
+    cell = grid.cells[index]
+    # Both events' markers and colors should be present in the cell.
+    assert event_marker(event_a) in cell.text()
+    assert event_marker(event_b) in cell.text()
+    assert event_color(event_a) in cell.text()
+    assert event_color(event_b) in cell.text()
+    # The two events must be assigned distinct markers and colors.
+    assert event_marker(event_a) != event_marker(event_b)
+    assert event_color(event_a) != event_color(event_b)
+
+
+def test_grid_no_marker_on_non_event_days(qtbot: QtBot) -> None:
+    """Cells on days without events should not contain any event marker."""
     source = lambda: [_make_event(26)]  # noqa: E731
     grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
     qtbot.addWidget(grid)
@@ -174,39 +203,39 @@ def test_grid_no_dot_on_non_event_days(qtbot: QtBot) -> None:
     for index, cell in enumerate(grid.cells):
         cell_date = grid.start_date + timedelta(days=index)
         if cell_date != date(2026, 11, 26):
-            assert "●" not in cell.text(), f"Did not expect dot on {cell_date}"
+            assert "<span" not in cell.text(), f"Did not expect marker on {cell_date}"
 
 
-def test_grid_refresh_updates_dots(qtbot: QtBot) -> None:
-    """Calling refresh() after the source changes should update the dots."""
+def test_grid_refresh_updates_markers(qtbot: QtBot) -> None:
+    """Calling refresh() after the source changes should update the markers."""
     events: list[CalendarEvent] = [_make_event(26)]
     source = lambda: events  # noqa: E731
     grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
     qtbot.addWidget(grid)
 
-    # Initially only Nov 26 has a dot.
-    assert "●" in grid.cells[(_BASE_DATE - grid.start_date).days + 1].text()
+    # Initially only Nov 26 has a marker.
+    assert "<span" in grid.cells[(_BASE_DATE - grid.start_date).days + 1].text()
 
     # Change the source to return a different event and refresh.
     events.clear()
     events.append(_make_event(28))
     grid.refresh()
 
-    # Now Nov 28 should have a dot and Nov 26 should not.
+    # Now Nov 28 should have a marker and Nov 26 should not.
     for index, cell in enumerate(grid.cells):
         cell_date = grid.start_date + timedelta(days=index)
         if cell_date == date(2026, 11, 28):
-            assert "●" in cell.text()
+            assert "<span" in cell.text()
         else:
-            assert "●" not in cell.text()
+            assert "<span" not in cell.text()
 
 
-def test_grid_no_source_no_dots(qtbot: QtBot) -> None:
-    """Without a report_source, no cells should have an event dot."""
+def test_grid_no_source_no_markers(qtbot: QtBot) -> None:
+    """Without a report_source, no cells should have an event marker."""
     grid = CalendarGridWidget(today=_BASE_DATE)
     qtbot.addWidget(grid)
     for cell in grid.cells:
-        assert "●" not in cell.text()
+        assert "<span" not in cell.text()
 
 
 def test_refresh_today_noop_when_date_unchanged(qtbot: QtBot) -> None:
@@ -277,8 +306,8 @@ def test_refresh_today_moves_today_border(qtbot: QtBot) -> None:
             assert CALENDAR_TODAY_BORDER_COLOR not in cell.styleSheet()
 
 
-def test_refresh_today_preserves_event_dots(qtbot: QtBot) -> None:
-    """After a date change, event dots should still be applied to the new grid."""
+def test_refresh_today_preserves_event_markers(qtbot: QtBot) -> None:
+    """After a date change, event markers should still be applied to the new grid."""
     events: list[CalendarEvent] = [_make_event(26)]
     source = lambda: events  # noqa: E731
     grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
@@ -288,10 +317,10 @@ def test_refresh_today_preserves_event_dots(qtbot: QtBot) -> None:
     with freeze_time(next_day.isoformat() + " 00:30:00"):
         grid.refresh_today()
 
-    # The rebuilt grid should still show the dot on the event day.
+    # The rebuilt grid should still show the marker on the event day.
     for index, cell in enumerate(grid.cells):
         cell_date = grid.start_date + timedelta(days=index)
         if cell_date == date(2026, 11, 26):
-            assert "●" in cell.text()
+            assert "<span" in cell.text()
         else:
-            assert "●" not in cell.text()
+            assert "<span" not in cell.text()

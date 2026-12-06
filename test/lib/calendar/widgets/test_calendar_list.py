@@ -1,9 +1,12 @@
 """Tests for the CalendarListWidget."""
 
+from collections.abc import Callable
 from datetime import date, datetime
 
 from pytestqt.qtbot import QtBot
 
+from config.ui import CALENDAR_MONTH_COLORS
+from lib.calendar.event_colors import event_color, event_marker
 from lib.calendar.google_client import CalendarEvent
 from lib.calendar.widgets.calendar_list import (
     FAMILY_EVENTS,
@@ -89,7 +92,7 @@ def test_list_falls_back_to_family_events_on_none(qtbot: QtBot) -> None:
 
 def test_list_falls_back_to_family_events_on_empty(qtbot: QtBot) -> None:
     """When the source returns an empty list, the list should fall back to FAMILY_EVENTS."""
-    source = lambda: []  # noqa: E731
+    source: Callable[[], list[CalendarEvent]] = lambda: []  # noqa: E731
     widget = CalendarListWidget(report_source=source)
     qtbot.addWidget(widget)
 
@@ -113,3 +116,39 @@ def test_list_refresh_updates_events(qtbot: QtBot) -> None:
     assert "Second event" in widget.labels[0].text()
     assert "New location" in widget.labels[0].text()
     assert "28/11/2026" in widget.labels[0].text()
+
+
+def test_list_live_event_rows_tinted_with_month_color(qtbot: QtBot) -> None:
+    """Each live-event row should be tinted with its own date's month color."""
+    # _make_event hard-codes November; build a December event explicitly.
+    dec_event = CalendarEvent(
+        date=date(2026, 12, 1),
+        title="Dentist",
+        location="",
+        description="A test event",
+        start_time=datetime(2026, 12, 1, 9, 0),
+        end_time=datetime(2026, 12, 1, 10, 0),
+    )
+    events = [_make_event(26, "School play"), dec_event]
+    source = lambda: events  # noqa: E731
+    widget = CalendarListWidget(report_source=source)
+    qtbot.addWidget(widget)
+
+    assert len(widget.labels) == 2
+    # November event row uses the November month color...
+    assert CALENDAR_MONTH_COLORS[11] in widget.labels[0].styleSheet()
+    # ...and the December event row uses the December month color.
+    assert CALENDAR_MONTH_COLORS[12] in widget.labels[1].styleSheet()
+
+
+def test_list_live_event_rows_show_matching_marker(qtbot: QtBot) -> None:
+    """Each live-event row should show the same marker glyph and color as the grid."""
+    event = _make_event(26, "School play", "Community hall")
+    source = lambda: [event]  # noqa: E731
+    widget = CalendarListWidget(report_source=source)
+    qtbot.addWidget(widget)
+
+    label = widget.labels[0]
+    # The marker glyph and its color must match the shared event_colors module.
+    assert event_marker(event) in label.text()
+    assert event_color(event) in label.text()

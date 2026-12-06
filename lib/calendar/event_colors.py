@@ -1,0 +1,66 @@
+"""Deterministic per-event colors and markers for the calendar widgets.
+
+The iCal feed carries no color information, so each event is assigned a
+distinct color and marker glyph derived from a stable identity (date +
+title + start time). The same event therefore always maps to the same
+color and marker, which lets the grid dot and the event-list marker for a
+given event match exactly across refreshes.
+"""
+
+from typing import Final
+
+from lib.calendar.google_client import CalendarEvent
+
+# High-contrast palette chosen to read well on the dark month-colored
+# backgrounds used by the grid cells and list rows.
+_EVENT_COLORS: Final[tuple[str, ...]] = (
+    "#FF6B6B",  # coral red
+    "#4ECDC4",  # teal
+    "#FFD93D",  # yellow
+    "#6BCB77",  # green
+    "#4D96FF",  # blue
+    "#FF9F45",  # orange
+    "#C792EA",  # purple
+    "#F78FB3",  # pink
+    "#82E0AA",  # mint
+    "#F5B041",  # amber
+    "#7FB3D5",  # sky
+    "#D2B48C",  # tan
+)
+
+# Distinct marker glyphs, one per palette slot, so the color and the shape
+# are both unique per event.
+_EVENT_MARKERS: Final[tuple[str, ...]] = (
+    "\u25cf",  # black circle
+    "\u25c6",  # black diamond
+    "\u25b2",  # black up-pointing triangle
+    "\u25a0",  # black square
+    "\u2605",  # black star
+    "\u271a",  # heavy Greek cross
+    "\u25d0",  # left half black circle
+    "\u25c8",  # lozenge
+    "\u2726",  # six pointed black star
+    "\u2b22",  # black hexagon
+    "\u25c9",  # fisheye
+    "\u273f",  # sixteen petal flower
+)
+
+
+def _identity(event: CalendarEvent) -> int:
+    """Return a stable hash for an event's identity.
+
+    Uses the date, title and start time so that the same event always
+    produces the same value, while different events (even on the same day)
+    produce different values.
+    """
+    return hash((event.date, event.title, event.start_time))
+
+
+def event_color(event: CalendarEvent) -> str:
+    """Return the distinct color assigned to `event`."""
+    return _EVENT_COLORS[_identity(event) % len(_EVENT_COLORS)]
+
+
+def event_marker(event: CalendarEvent) -> str:
+    """Return the distinct marker glyph assigned to `event`."""
+    return _EVENT_MARKERS[_identity(event) % len(_EVENT_MARKERS)]

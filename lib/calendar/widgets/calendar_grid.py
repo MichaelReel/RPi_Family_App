@@ -10,7 +10,6 @@ from PyQt6.QtWidgets import QGridLayout, QLabel, QWidget
 
 from config.ui import (
     CALENDAR_CELL_SPACING,
-    CALENDAR_EVENT_DOT_COLOR,
     CALENDAR_MONTH_COLORS,
     CALENDAR_MONTH_LABEL_COLOR,
     CALENDAR_TEXT_COLOR,
@@ -18,6 +17,7 @@ from config.ui import (
     CALENDAR_WEEKEND_COLOR,
     UI_FONT_FAMILY,
 )
+from lib.calendar.event_colors import event_color, event_marker
 from lib.calendar.google_client import CalendarEvent
 
 _LOGGER: Final[Logger] = getLogger(__name__)
@@ -25,7 +25,6 @@ _LOGGER: Final[Logger] = getLogger(__name__)
 _WEEKS: Final[int] = 5
 _COLUMNS: Final[int] = 7
 _CELL_COUNT: Final[int] = _WEEKS * _COLUMNS
-_EVENT_DOT: Final[str] = "●"
 
 
 class CalendarGridWidget(QWidget):
@@ -37,8 +36,9 @@ class CalendarGridWidget(QWidget):
     Cells are coloured per calendar month, weekends get a distinct
     background, and the current day gets a distinct border.
 
-    When a `report_source` callable is provided, a coloured event dot (●)
-    is rendered on each day that has at least one calendar event.
+    When a `report_source` callable is provided, a distinct coloured marker
+    is rendered on each day for every calendar event that falls on it, so a
+    day with several events shows several distinct markers.
     """
 
     def __init__(
@@ -54,6 +54,7 @@ class CalendarGridWidget(QWidget):
             report_source
         )
         self._event_dates: set[date] = set()
+        self._cell_base_texts: list[str] = []
         self._build_grid()
         self._refresh_event_dots()
 
@@ -114,10 +115,11 @@ class CalendarGridWidget(QWidget):
             layout.removeWidget(cell)
             cell.deleteLater()
         self._cells.clear()
+        self._cell_base_texts.clear()
         self._build_grid()
 
     def _refresh_event_dots(self) -> None:
-        """Fetch events (if a source is set) and update the event dots on cells."""
+        """Fetch events (if a source is set) and update the event markers on cells."""
         if self._report_source is None:
             return
 
@@ -127,24 +129,33 @@ class CalendarGridWidget(QWidget):
             _LOGGER.exception("Error calling report_source during _refresh_event_dots")
             return
 
-        if events is None:
-            self._event_dates = set()
+        events_by_date: dict[date, list[CalendarEvent]] = {}
+        if events is not None:
+            for event in events:
+                events_by_date.setdefault(event.date, []).append(event)
+            self._event_dates = set(events_by_date)
         else:
-            self._event_dates = {event.date for event in events}
+            self._event_dates = set()
 
         for index, cell in enumerate(self._cells):
             cell_date = self._start_date + timedelta(days=index)
-            self._apply_dot(cell, cell_date in self._event_dates)
+            self._apply_markers(cell, events_by_date.get(cell_date, []), self._cell_base_texts[index])
 
-    def _apply_dot(self, cell: QLabel, has_event: bool) -> None:
-        """Add or remove the event dot on a cell, preserving its base text."""
-        base_text = cell.text().replace(_EVENT_DOT, "").strip()
-        if has_event:
-            cell.setText(f"{base_text}\n{_EVENT_DOT}")
-            cell.setStyleSheet(
-                cell.styleSheet() + f"QLabel {{ color: {CALENDAR_EVENT_DOT_COLOR}; }}"
+    def _apply_markers(self, cell: QLabel, events: list[CalendarEvent], base_text: str) -> None:
+        """Render one distinct coloured marker per event on a cell.
+
+        The base day text is preserved; markers are appended as rich-text
+        spans so each event keeps its own color and glyph.
+        """
+        if events:
+            markers = " ".join(
+                f'<span style="color: {event_color(event)};">{event_marker(event)}</span>'
+                for event in events
             )
+            cell.setTextFormat(Qt.TextFormat.RichText)
+            cell.setText(f"{base_text}\n{markers}")
         else:
+            cell.setTextFormat(Qt.TextFormat.PlainText)
             cell.setText(base_text)
 
     def _build_grid(self) -> None:
@@ -163,6 +174,7 @@ class CalendarGridWidget(QWidget):
             cell_date = self._start_date + timedelta(days=index)
             cell = self._build_cell(cell_date, index == 0)
             self._cells.append(cell)
+            self._cell_base_texts.append(cell.text())
             layout.addWidget(cell, index // _COLUMNS, index % _COLUMNS)
 
     def _build_cell(self, cell_date: date, is_first_cell: bool) -> QLabel:
