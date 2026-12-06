@@ -58,6 +58,11 @@ class CalendarGridWidget(QWidget):
         self._refresh_event_dots()
 
     @property
+    def today(self) -> date:
+        """The date currently highlighted as "today"."""
+        return self._today
+
+    @property
     def start_date(self) -> date:
         """The Sunday of the current week (first cell of the grid)."""
         return self._start_date
@@ -75,6 +80,41 @@ class CalendarGridWidget(QWidget):
     def refresh(self) -> None:
         """Re-fetch events and update the event dots (called by the group timer)."""
         self._refresh_event_dots()
+
+    def refresh_today(self) -> None:
+        """Re-evaluate the current date and rebuild the grid if the day changed.
+
+        The grid is built once at construction time from the Sunday of the
+        current week, and the "today" border is applied to a single cell. When
+        the app runs across midnight, neither is re-evaluated, so the highlight
+        stays on the old day (and the grid keeps showing the old week) until the
+        app restarts. This method re-reads `date.today()` and, when the day has
+        changed, rebuilds the grid so the new week and the new "today" border
+        are shown. Event dots are re-applied as part of the rebuild.
+
+        Called by the group timer on every refresh tick; the rebuild only
+        happens when the date actually changes, so the steady-state cost is a
+        single `date.today()` comparison.
+        """
+        current = date.today()
+        if current == self._today:
+            return
+
+        _LOGGER.info("Calendar date changed %s -> %s; rebuilding grid", self._today, current)
+        self._today = current
+        self._start_date = current - timedelta(days=current.weekday() + 1)
+        self._rebuild_grid()
+        self._refresh_event_dots()
+
+    def _rebuild_grid(self) -> None:
+        """Tear down the existing cells and rebuild the 7x5 grid in place."""
+        layout = self.layout()
+        assert layout is not None
+        for cell in self._cells:
+            layout.removeWidget(cell)
+            cell.deleteLater()
+        self._cells.clear()
+        self._build_grid()
 
     def _refresh_event_dots(self) -> None:
         """Fetch events (if a source is set) and update the event dots on cells."""

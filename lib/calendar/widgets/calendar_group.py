@@ -57,5 +57,6 @@ class CalendarGroupWidget(QWidget):
 
     def _refresh_children(self) -> None:
         """Refresh both the grid and list widgets."""
+        self._grid_widget.refresh_today()
         self._grid_widget.refresh()
         self._list_widget.refresh()

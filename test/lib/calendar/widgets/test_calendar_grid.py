@@ -207,3 +207,91 @@ def test_grid_no_source_no_dots(qtbot: QtBot) -> None:
     qtbot.addWidget(grid)
     for cell in grid.cells:
         assert "●" not in cell.text()
+
+
+def test_refresh_today_noop_when_date_unchanged(qtbot: QtBot) -> None:
+    """refresh_today() should not rebuild the grid when the date is unchanged."""
+    grid = CalendarGridWidget(today=_BASE_DATE)
+    qtbot.addWidget(grid)
+    original_cells = list(grid.cells)
+
+    with freeze_time("2026-11-25 12:00:00"):
+        grid.refresh_today()
+
+    assert grid.today == _BASE_DATE
+    assert grid.start_date == _BASE_DATE - timedelta(days=_BASE_DATE.weekday() + 1)
+    # The same cell objects should still be in place (no rebuild).
+    assert grid.cells == original_cells
+
+
+def test_refresh_today_rebuilds_when_date_changes(qtbot: QtBot) -> None:
+    """refresh_today() should rebuild the grid when the date has changed."""
+    grid = CalendarGridWidget(today=_BASE_DATE)
+    qtbot.addWidget(grid)
+    original_cells = list(grid.cells)
+
+    # Simulate the app running across midnight into the next day.
+    next_day = _BASE_DATE + timedelta(days=1)
+    with freeze_time(next_day.isoformat() + " 00:30:00"):
+        grid.refresh_today()
+
+    assert grid.today == next_day
+    # The grid was rebuilt with fresh cell objects.
+    assert grid.cells != original_cells
+    assert len(grid.cells) == 35
+
+
+def test_refresh_today_advances_week_when_crossing_week_boundary(qtbot: QtBot) -> None:
+    """When the date change crosses into a new week, the grid must advance."""
+    # 2026-11-29 is a Sunday; the following Monday starts a new week.
+    sunday = date(2026, 11, 29)
+    grid = CalendarGridWidget(today=sunday)
+    qtbot.addWidget(grid)
+    original_start = grid.start_date
+
+    monday = sunday + timedelta(days=1)
+    with freeze_time(monday.isoformat() + " 00:30:00"):
+        grid.refresh_today()
+
+    assert grid.today == monday
+    # The grid should now start on the Sunday of the new week.
+    assert grid.start_date == monday - timedelta(days=monday.weekday() + 1)
+    assert grid.start_date != original_start
+
+
+def test_refresh_today_moves_today_border(qtbot: QtBot) -> None:
+    """After a date change, the today border should move to the new day's cell."""
+    grid = CalendarGridWidget(today=_BASE_DATE)
+    qtbot.addWidget(grid)
+
+    next_day = _BASE_DATE + timedelta(days=1)
+    with freeze_time(next_day.isoformat() + " 00:30:00"):
+        grid.refresh_today()
+
+    # The new "today" cell should carry the today border...
+    today_index = (next_day - grid.start_date).days
+    assert CALENDAR_TODAY_BORDER_COLOR in grid.cells[today_index].styleSheet()
+    # ...and no other cell should.
+    for i, cell in enumerate(grid.cells):
+        if i != today_index:
+            assert CALENDAR_TODAY_BORDER_COLOR not in cell.styleSheet()
+
+
+def test_refresh_today_preserves_event_dots(qtbot: QtBot) -> None:
+    """After a date change, event dots should still be applied to the new grid."""
+    events: list[CalendarEvent] = [_make_event(26)]
+    source = lambda: events  # noqa: E731
+    grid = CalendarGridWidget(today=_BASE_DATE, report_source=source)
+    qtbot.addWidget(grid)
+
+    next_day = _BASE_DATE + timedelta(days=1)
+    with freeze_time(next_day.isoformat() + " 00:30:00"):
+        grid.refresh_today()
+
+    # The rebuilt grid should still show the dot on the event day.
+    for index, cell in enumerate(grid.cells):
+        cell_date = grid.start_date + timedelta(days=index)
+        if cell_date == date(2026, 11, 26):
+            assert "●" in cell.text()
+        else:
+            assert "●" not in cell.text()
