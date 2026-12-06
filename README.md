@@ -91,43 +91,12 @@ make check       # lint + typecheck + test
 
 If you can't use `uv` on the Pi, install the dependencies with pip instead.
 
-> **Note:** `pyqt6` is installed from the system package (`python3-pyqt6`) so its Qt shared libraries are available. The remaining pure-Python dependencies (including `icalendar`) are installed from PyPI via `pip`.
+> **Note:** `pyqt6` is installed from the system package (`python3-pyqt6`) so its Qt shared libraries are available. It's probably easier to install the rest via `apt` as well.
 
 ```sh
 sudo apt update
-sudo apt install -y python3-pyqt6 python3-venv python3-pip
-python3 -m venv .venv --system-site-packages
-source .venv/bin/activate
-pip install --upgrade pip
-pip install icalendar marshmallow requests
+sudo apt install -y python3-pyqt6 python3-venv python3-pip python3-icalendar python3-marshmallow python3-requests
 python3 main.py
 ```
 
-To update dependencies later (e.g. after a `git pull` that adds a new package), re-run the `pip install` line with the full list from `pyproject.toml`:
-
-```sh
-pip install icalendar marshmallow requests
-```
-
-> **Troubleshooting `ModuleNotFoundError: No module named 'icalendar'`**
->
-> This means the venv was created before the calendar feature was added and has not been re-synced. Make sure you have the venv activated (`source .venv/bin/activate`) and run `pip install icalendar`. If you use `uv` instead, run `uv sync` from the project root.
-
-> **Troubleshooting `error: externally-managed-environment`**
->
-> This is PEP 668 protection on the **system** Python (Raspberry Pi OS bookworm and later). It means `pip` is trying to install into the system Python instead of a virtualenv. **Do not** use `--break-system-packages` — it can break system tools.
->
-> The fix is to install into a virtualenv (as shown above) or use `uv`:
->
-> ```sh
-> # Option A: create/activate a venv, then pip works normally
-> python3 -m venv .venv --system-site-packages
-> source .venv/bin/activate
-> pip install icalendar marshmallow requests
->
-> # Option B: use uv (recommended — installs standalone, no pip needed)
-> curl -LsSf https://astral.sh/uv/install.sh | sh
-> uv sync
-> ```
->
-> If `python3 -m venv` itself fails, install the venv module first: `sudo apt install -y python3-venv`.
+Raspbian changes how it does things all the time, so my be worth checking the status of packages online.
