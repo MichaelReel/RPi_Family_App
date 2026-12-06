@@ -149,10 +149,15 @@ class CalendarGridWidget(QWidget):
 
     def _build_grid(self) -> None:
         """Build the 7x5 grid of day cells."""
-        layout: QGridLayout = QGridLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(CALENDAR_CELL_SPACING)
-        self.setLayout(layout)
+        existing = self.layout()
+        if existing is None:
+            layout: QGridLayout = QGridLayout()
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(CALENDAR_CELL_SPACING)
+            self.setLayout(layout)
+        else:
+            assert isinstance(existing, QGridLayout)
+            layout = existing
 
         for index in range(_CELL_COUNT):
             cell_date = self._start_date + timedelta(days=index)
