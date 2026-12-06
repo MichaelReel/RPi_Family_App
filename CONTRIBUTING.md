@@ -48,5 +48,5 @@
 
 ## Documentation
 
-- **[REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md)** — Repository overview, architecture, data flow, module responsibilities, and testing conventions.
-- **[AI_GUIDE.md](AI_GUIDE.md)** — Coding conventions, type-hint rules, test patterns, and project-specific rules for AI agents and developers.
+- **[REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md)** - Repository overview, architecture, data flow, module responsibilities, and testing conventions.
+- **[AI_GUIDE.md](AI_GUIDE.md)** - Coding conventions, type-hint rules, test patterns, and project-specific rules for AI agents and developers.

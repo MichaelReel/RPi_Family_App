@@ -14,7 +14,7 @@ A full-screen PyQt6 application designed for Raspberry Pi + Touch Screen display
 
 | File | Purpose |
 |------|---------|
-| `main.py` | Main application — full-screen window with clock + weather grid |
+| `main.py` | Main application - full-screen window with clock + weather grid |
 | `demos/met_demo.py` | Standalone weather widget demo (resizable window) |
 | `demos/clock_demo.py` | Standalone clock widget demo |
 | `demos/icons_demo.py` | Icon loading demo |
@@ -22,18 +22,18 @@ A full-screen PyQt6 application designed for Raspberry Pi + Touch Screen display
 ### Configuration
 
 **`config/`** defines global constants (Met Office API config in `config/metoffice.py`, UI styling in `config/ui.py`):
-- `MET_DAILY_URL` — Met Office DataHub API endpoint (daily forecast)
-- `MET_HOURLY_URL` — Met Office DataHub API endpoint (1-hourly forecast, used by the graph)
-- `MET_THREE_HOURLY_URL` — Met Office DataHub API endpoint (3-hourly forecast, used by the graph)
-- `MET_HEADERS` — HTTP headers (includes API key from `METOFFICE_API_KEY` env var)
-- `MET_PARAMS` — Query parameters (latitude/longitude from env vars)
-- `MET_REFRESH_MS` — Millisecond interval for weather data refresh timer (1 hour)
-- `WEATHER_SWAP_MS` — Millisecond interval for auto-swapping between the weather grid and graph (5 minutes)
+- `MET_DAILY_URL` - Met Office DataHub API endpoint (daily forecast)
+- `MET_HOURLY_URL` - Met Office DataHub API endpoint (1-hourly forecast, used by the graph)
+- `MET_THREE_HOURLY_URL` - Met Office DataHub API endpoint (3-hourly forecast, used by the graph)
+- `MET_HEADERS` - HTTP headers (includes API key from `METOFFICE_API_KEY` env var)
+- `MET_PARAMS` - Query parameters (latitude/longitude from env vars)
+- `MET_REFRESH_MS` - Millisecond interval for weather data refresh timer (1 hour)
+- `WEATHER_SWAP_MS` - Millisecond interval for auto-swapping between the weather grid and graph (5 minutes)
 
 **Environment variables:**
-- `METOFFICE_API_KEY` — **required** (Met Office DataHub API key)
-- `METOFFICE_LATITUDE` — optional, default `54.3`
-- `METOFFICE_LONGITUDE` — optional, default `-7.3`
+- `METOFFICE_API_KEY` - **required** (Met Office DataHub API key)
+- `METOFFICE_LATITUDE` - optional, default `54.3`
+- `METOFFICE_LONGITUDE` - optional, default `-7.3`
 
 ---
 
@@ -114,7 +114,7 @@ Met Office API (HTTP JSON)
        │
        ▼
 ┌──────────────────┐
-│ api/schemas.py  │  WeatherSchemaRootSchema().load() — Marshmallow deserialization
+│ api/schemas.py  │  WeatherSchemaRootSchema().load() - Marshmallow deserialization
 └──────┬───────────┘
        │
        ▼
@@ -124,7 +124,7 @@ Met Office API (HTTP JSON)
        │
        ▼
 ┌────────────────┐
-│  adapter.py    │  MetOfficeAdapter.to_human_readable() — transforms domain models
+│  adapter.py    │  MetOfficeAdapter.to_human_readable() - transforms domain models
 └──────┬─────────┘
        │
        ▼
@@ -134,18 +134,18 @@ Met Office API (HTTP JSON)
        │
        ▼
 ┌──────────────────────┐
-│ weather_source.py    │  CachedWeatherSource — TTL cache so the API is hit once per refresh
+│ weather_source.py    │  CachedWeatherSource - TTL cache so the API is hit once per refresh
 └──────┬───────────────┘
        │
        ▼
 ┌──────────────────────┐
-│ weather_group.py     │  WeatherGroupWidget — location label + FourDayGridWidget
-│ weather_graph.py     │  WeatherGraphWidget — 8-day multi-lane stats chart
+│ weather_group.py     │  WeatherGroupWidget - location label + FourDayGridWidget
+│ weather_graph.py     │  WeatherGraphWidget - 8-day multi-lane stats chart
 └──────┬───────────────┘
        │
        ▼
 ┌──────────────────────┐
-│ swapping_container.py│  SwappingContainerWidget — auto-swaps the two pages (WEATHER_SWAP_MS)
+│ swapping_container.py│  SwappingContainerWidget - auto-swaps the two pages (WEATHER_SWAP_MS)
 └──────────────────────┘
 ```
 
@@ -154,18 +154,18 @@ Met Office API (HTTP JSON)
 ## Module Responsibilities
 
 ### `lib/calendar/widgets/calendar_grid.py`
-- `CalendarGridWidget` — display-only 7×5 calendar grid (Sunday start, 5 weeks)
+- `CalendarGridWidget` - display-only 7×5 calendar grid (Sunday start, 5 weeks)
 - Each cell shows the day number; the short month name appears on the first cell shown for each month
 - Per-month background colors, distinct weekend (Sat/Sun) coloring, and a distinct border for the current day
 - No interaction (no mouse handlers)
 
 ### `lib/calendar/widgets/calendar_list.py`
-- `CalendarListWidget` — display-only vertical list of hardcoded family events/reminders
+- `CalendarListWidget` - display-only vertical list of hardcoded family events/reminders
 - `FamilyEvent` dataclass holds `date_str` and `text`
 - `FAMILY_EVENTS` module-level constant with the default event list
 
 ### `lib/calendar/widgets/calendar_group.py`
-- `CalendarGroupWidget` — groups the calendar grid and event list into a single widget
+- `CalendarGroupWidget` - groups the calendar grid and event list into a single widget
 - Used as a page of the `SwappingContainerWidget`
 
 ### `lib/metoffice/client.py`
@@ -187,61 +187,61 @@ Met Office API (HTTP JSON)
 - `TimeSeries.data` captures arbitrary key-value pairs from the API's dynamic time-series structure
 
 ### `lib/metoffice/adapter.py`
-- `MetOfficeAdapter.to_human_readable()` — the core transformation pipeline
+- `MetOfficeAdapter.to_human_readable()` - the core transformation pipeline
 - Maps raw `WeatherSchemaRoot` → `HumanReadableWeatherReport`
 - Translates Met Office weather codes (integers) to human-readable condition strings via `WEATHER_CODE_MAP`
 - Extracts day/night values for temperature, rain/snow probability, wind, visibility, UV index
 - Converts decimal/string values to `Decimal` and `int` as needed
 
 ### `lib/metoffice/models.py`
-- `DailyForecastPoint` — single day's forecast with 12+ fields (date, temps, wind, rain, UV, etc.)
-- `HumanReadableWeatherReport` — top-level report with location, coordinates, model run time, and list of `DailyForecastPoint`
+- `DailyForecastPoint` - single day's forecast with 12+ fields (date, temps, wind, rain, UV, etc.)
+- `HumanReadableWeatherReport` - top-level report with location, coordinates, model run time, and list of `DailyForecastPoint`
 
 ### `lib/metoffice/icons.py`
-- `MET_OFFICE_ICON_MAP` — maps weather codes (0-30) to PNG filenames
-- `MET_OFFICE_STATS_MAP` — maps stat names to icon filenames
-- `load_weather_icons(directory_path)` — loads weather PNG icons into `{code: QPixmap}` dict
-- `load_stats_icons(directory_path)` — loads stat PNG icons into `{name: QPixmap}` dict
+- `MET_OFFICE_ICON_MAP` - maps weather codes (0-30) to PNG filenames
+- `MET_OFFICE_STATS_MAP` - maps stat names to icon filenames
+- `load_weather_icons(directory_path)` - loads weather PNG icons into `{code: QPixmap}` dict
+- `load_stats_icons(directory_path)` - loads stat PNG icons into `{name: QPixmap}` dict
 - Both functions have internal caching to prevent duplicate `QPixmap` creation
 
 ### `lib/metoffice/widgets/day_card.py`
-- `DayCardWidget` — renders a single day's weather forecast
+- `DayCardWidget` - renders a single day's weather forecast
 - Uses `CardStyleConfig` and `UIElementStyle` dataclasses for theme configuration
 - Class-level `_icon_cache` and `_stats_cache` for shared icon memory
 - `update_data()` method refreshes label text and icons without rebuilding layout
 
 ### `lib/metoffice/widgets/four_day_grid.py`
-- `FourDayGridWidget` — displays 4 forecast days in a featured + secondary layout
+- `FourDayGridWidget` - displays 4 forecast days in a featured + secondary layout
 - Day 1 (featured): large card, top row, stretch=2
 - Days 2-4 (secondary): smaller cards, bottom row, horizontal layout
-- `report_source: Callable[[], HumanReadableWeatherReport]` — injected function for data fetching
+- `report_source: Callable[[], HumanReadableWeatherReport]` - injected function for data fetching
 - Background `QTimer` refreshes data every `MET_REFRESH_MS` milliseconds
 - **Note:** Skips forecast day 0 (today), displays days 1-4
 
 ### `lib/metoffice/widgets/location_label.py`
-- `LocationLabelWidget` — displays the location name and coordinates (from the report)
+- `LocationLabelWidget` - displays the location name and coordinates (from the report)
 
 ### `lib/metoffice/widgets/weather_group.py`
-- `WeatherGroupWidget` — groups the location label and the 4-day grid into a single widget
+- `WeatherGroupWidget` - groups the location label and the 4-day grid into a single widget
 - Used as one page of the `SwappingContainerWidget`
 
 ### `lib/metoffice/widgets/weather_graph.py`
-- `WeatherGraphWidget` — renders an 8-day multi-lane stats chart
+- `WeatherGraphWidget` - renders an 8-day multi-lane stats chart
 - Lanes (top to bottom): temperature (min/max/feels-like), rain probability + UV index, wind (avg + gust)
 - Built from the dense 1-hourly and 3-hourly forecast points
-- `_filter_recent` — drops fine-grained points older than 24h before "now" so the graph's left edge advances with time (uses a generic `TypeVar _T` with `Sequence[_T]` input and `list[_T]` output)
+- `_filter_recent` - drops fine-grained points older than 24h before "now" so the graph's left edge advances with time (uses a generic `TypeVar _T` with `Sequence[_T]` input and `list[_T]` output)
 
 ### `lib/metoffice/weather_source.py`
-- `CachedWeatherSource` — TTL-cached wrapper around `get_human_readable_weather()`
+- `CachedWeatherSource` - TTL-cached wrapper around `get_human_readable_weather()`
 - Shared by both weather widgets so the Met Office API is hit at most once per `MET_REFRESH_MS`
 
 ### `lib/widgets/swapping_container.py`
-- `SwappingContainerWidget` — generic container that periodically cycles through a list of widgets
+- `SwappingContainerWidget` - generic container that periodically cycles through a list of widgets
 - Uses a `QStackedWidget` + `QTimer`; clicking anywhere swaps to the next page immediately
 - Every page change (timer or click) restarts the swap timer
 
 ### `lib/clock/widgets/live_clock.py`
-- `LiveClockWidget` — live clock with configurable colors and optional day/date display
+- `LiveClockWidget` - live clock with configurable colors and optional day/date display
 - `update_clock()` method updates time labels with HTML-formatted seconds in smaller font
 - Background `QTimer` updates every second
 
@@ -253,7 +253,7 @@ Met Office API (HTTP JSON)
 - **pytest** with **pytest-qt** for Qt widget testing
 - **freezegun** for deterministic time-based testing (freezes `datetime.now()` to a fixed date)
 - `--import-mode=importlib` (from `pyproject.toml`)
-- `pythonpath = ["."]` — root directory on import path
+- `pythonpath = ["."]` - root directory on import path
 
 ### Time-Based Testing
 - Tests that depend on `datetime.now()` (e.g. `_filter_recent`) use `freezegun.freeze_time` to pin the clock to a known date
@@ -261,8 +261,8 @@ Met Office API (HTTP JSON)
 - When constructing widget instances with fine-grained data, wrap the test body in `freeze_time("2026-11-25 12:00:00")` so the data is "recent" relative to the frozen clock
 
 ### Test Data
-- `test/test_data/metoffice_sitespecific_point_daily/domain.json` — real Met Office API response snapshot
-- `test/test_data/metoffice_sitespecific_point_daily/model.py` — `expected_human_report_snapshot` pytest fixture
+- `test/test_data/metoffice_sitespecific_point_daily/domain.json` - real Met Office API response snapshot
+- `test/test_data/metoffice_sitespecific_point_daily/model.py` - `expected_human_report_snapshot` pytest fixture
 
 ### Current Test Coverage
 104 tests across 13 test modules:
@@ -364,7 +364,7 @@ uv run pytest test/ -v
 
 ### Tooling
 
-- **Ruff** — linting and formatting (configured in `pyproject.toml`)
-- **mypy** — static type checking (strict mode, configured in `pyproject.toml`)
-- **pytest** + **pytest-qt** — test framework with Qt widget support
+- **Ruff** - linting and formatting (configured in `pyproject.toml`)
+- **mypy** - static type checking (strict mode, configured in `pyproject.toml`)
+- **pytest** + **pytest-qt** - test framework with Qt widget support
 

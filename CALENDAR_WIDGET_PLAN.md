@@ -7,8 +7,8 @@ live view of the family's shared Google Calendar. The app will fetch the
 calendar's iCal feed on a refresh interval, parse it into a list of events,
 and display:
 
-- **Grid widget** — a coloured dot (●) on each day that has at least one event.
-- **List widget** — upcoming events (title, location, description) for the
+- **Grid widget** - a coloured dot (●) on each day that has at least one event.
+- **List widget** - upcoming events (title, location, description) for the
   next 7 days, replacing the hardcoded reminders.
 
 The data flow mirrors the existing weather pattern exactly: a single shared
@@ -29,7 +29,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
 | Data flow | Shared `report_source` callable into `CalendarGroupWidget` | Mirrors `FourDayGridWidget`/`CachedWeatherSource`; one fetch per refresh |
 | Env var read | At call-time (not import-time) | Tests can monkeypatch `config.calendar.GOOGLE_SHARED_CALENDAR` |
 
-## Step 1 — Add `icalendar` dependency and config ✅ DONE
+## Step 1 - Add `icalendar` dependency and config ✅ DONE
 
 **Files:** `pyproject.toml`, `config/calendar.py` (new), `config/__init__.py`, `config/ui.py`
 
@@ -52,7 +52,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
    (alongside the existing `CALENDAR_*` constants). This is the colour of the
    event dot rendered on grid cells.
 
-## Step 2 — `GoogleCalendarClient` (fetch + parse) ✅ DONE
+## Step 2 - `GoogleCalendarClient` (fetch + parse) ✅ DONE
 
 **Files:** `lib/calendar/google_client.py` (new), `test/lib/calendar/test_google_client.py` (new)
 
@@ -65,7 +65,7 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
        extracting the date from each event.
    - `get_calendar_events() -> list[CalendarEvent] | None`
      - Returns `None` on any failure (missing env var, network error, parse
-       error) — same contract as `get_human_readable_weather()`.
+       error) - same contract as `get_human_readable_weather()`.
      - Reads `GOOGLE_SHARED_CALENDAR` from `config.calendar` at call-time.
      - `requests.get(url, timeout=30)`; log and return `None` on
        `RequestException` or non-200 status.
@@ -75,18 +75,18 @@ it to both the grid and list children. A `QTimer` in the group refreshes both
        local `datetime`/`date`.
      - Sort by `start_time` ascending.
 2. Create `test/lib/calendar/test_google_client.py`:
-   - `test_parses_valid_ical_feed` — inline ICS string with 2 events; assert
+   - `test_parses_valid_ical_feed` - inline ICS string with 2 events; assert
      titles, dates, locations.
-   - `test_missing_env_var_returns_none` — monkeypatch
+   - `test_missing_env_var_returns_none` - monkeypatch
      `config.calendar.GOOGLE_SHARED_CALENDAR` to `""`.
-   - `test_network_error_returns_none` — monkeypatch `requests.get` to raise
+   - `test_network_error_returns_none` - monkeypatch `requests.get` to raise
      `RequestException`.
-   - `test_non_200_returns_none` — monkeypatch response status to 500.
-   - `test_malformed_ical_returns_none` — feed body that is not valid ICS.
-   - `test_filters_events_outside_window` — event 10 days out is excluded.
+   - `test_non_200_returns_none` - monkeypatch response status to 500.
+   - `test_malformed_ical_returns_none` - feed body that is not valid ICS.
+   - `test_filters_events_outside_window` - event 10 days out is excluded.
    - Use `freezegun` (base `2026-11-25`) for all date-dependent tests.
 
-## Step 3 — `CachedCalendarSource` (TTL cache) ✅ DONE
+## Step 3 - `CachedCalendarSource` (TTL cache) ✅ DONE
 
 **Files:** `lib/calendar/calendar_source.py` (new), `test/lib/calendar/test_calendar_source.py` (new)
 
@@ -103,7 +103,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
        - If fetch returns `None` (failure) and a cached list exists: return
          the stale cache.
        - If fetch returns `None` and no cache exists: return `None`.
-     - `clear_cache() -> None` — invalidate so the next call re-fetches.
+     - `clear_cache() -> None` - invalidate so the next call re-fetches.
    - **Fallback chain:** The source returns `list[CalendarEvent] | None`.
      The `FAMILY_EVENTS` fallback is handled by the **list widget** (Step 5),
      not the source. This keeps the source's contract identical to
@@ -120,7 +120,7 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Patch `lib.calendar.calendar_source.get_calendar_events` (same pattern as
      patching `lib.metoffice.weather_source.get_human_readable_weather`).
 
-## Step 4 — Wire the grid widget to show event dots ✅ DONE
+## Step 4 - Wire the grid widget to show event dots ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_grid.py`, `test/lib/calendar/widgets/test_calendar_grid.py`
 
@@ -141,17 +141,17 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
 3. Add a `refresh() -> None` public method that calls `_refresh_event_dots()`
    (called by the group widget's timer).
 4. Update `test_calendar_grid.py`:
-   - Existing tests (grid structure, colours, month labels) remain valid —
+   - Existing tests (grid structure, colours, month labels) remain valid  - 
      they construct `CalendarGridWidget(today=...)` without a source, which
      still works (`report_source` defaults to `None`).
-   - Add `test_grid_shows_dot_on_event_days` — pass a mock source returning
+   - Add `test_grid_shows_dot_on_event_days` - pass a mock source returning
      events on specific dates; assert those cells contain `●`.
-   - Add `test_grid_no_dot_on_non_event_days` — assert other cells do not
+   - Add `test_grid_no_dot_on_non_event_days` - assert other cells do not
      contain `●`.
-   - Add `test_grid_refresh_updates_dots` — call `refresh()` after changing
+   - Add `test_grid_refresh_updates_dots` - call `refresh()` after changing
      the mock source's return value; assert dots update.
 
-## Step 5 — Wire the list widget to show live events ✅ DONE
+## Step 5 - Wire the list widget to show live events ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_list.py`, `test/lib/calendar/widgets/test_calendar_list.py`
 
@@ -171,18 +171,18 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - If result is `None` or empty, fall back to `FAMILY_EVENTS`.
    - Otherwise, rebuild the labels from the live `CalendarEvent` list:
      each label shows `title`, `location` (if non-empty), and `description`
-     (if non-empty), formatted as `DD/MM/YYYY — Title (Location)`.
+     (if non-empty), formatted as `DD/MM/YYYY - Title (Location)`.
 3. Add a `refresh() -> None` public method that calls `_refresh_events()`.
 4. Update `test_calendar_list.py`:
    - Existing tests remain valid (they construct without a source).
-   - Add `test_list_renders_live_events` — pass a mock source returning
+   - Add `test_list_renders_live_events` - pass a mock source returning
      `CalendarEvent` objects; assert labels show title/location/description.
-   - Add `test_list_falls_back_to_family_events_on_none` — mock source
+   - Add `test_list_falls_back_to_family_events_on_none` - mock source
      returns `None`; assert `FAMILY_EVENTS` are shown.
-   - Add `test_list_refresh_updates_events` — call `refresh()` after changing
+   - Add `test_list_refresh_updates_events` - call `refresh()` after changing
      the mock source's return value; assert labels update.
 
-## Step 6 — Wire `CalendarGroupWidget` with shared source + timer ✅ DONE
+## Step 6 - Wire `CalendarGroupWidget` with shared source + timer ✅ DONE
 
 **Files:** `lib/calendar/widgets/calendar_group.py`, `test/lib/calendar/widgets/test_calendar_group.py`
 
@@ -200,14 +200,14 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
    - Call `self._grid_widget.refresh()` and `self._list_widget.refresh()`.
 3. Update `test_calendar_group.py`:
    - Existing tests remain valid (they construct without a source).
-   - Add `test_group_passes_source_to_children` — pass a mock source; assert
+   - Add `test_group_passes_source_to_children` - pass a mock source; assert
      both children received it.
-   - Add `test_group_starts_timer_when_source_provided` — assert
+   - Add `test_group_starts_timer_when_source_provided` - assert
      `_refresh_timer` exists and is active when a source is passed.
-   - Add `test_group_no_timer_without_source` — assert no timer when source
+   - Add `test_group_no_timer_without_source` - assert no timer when source
      is None.
 
-## Step 7 — Update `main.py` ✅ DONE
+## Step 7 - Update `main.py` ✅ DONE
 
 **Files:** `main.py`
 
@@ -218,11 +218,11 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
      `CalendarGroupWidget`.
    - Keep the existing `bg_color` parameter.
 
-## Step 8 — Validation checklist ✅ DONE
+## Step 8 - Validation checklist ✅ DONE
 
 1. Run `uv add icalendar` (or `pip install icalendar`) to install the new
    dependency.
-2. Run the full test suite: `pytest test/ -v` — all existing tests must pass,
+2. Run the full test suite: `pytest test/ -v` - all existing tests must pass,
    and all new tests must pass.
 3. Run `mypy` on the new/modified files to confirm type correctness.
 4. Run `ruff check` and `ruff format --check` on the new/modified files.
@@ -245,5 +245,5 @@ Mirrors `lib/metoffice/weather_source.py` (`CachedWeatherSource`) exactly.
 | 6 | `FAMILY_EVENTS` fallback chain never implemented | Steps 3 + 5 |
 | 7 | No refresh timer on calendar widgets | Step 6 |
 | 8 | No `CALENDAR_EVENT_DOT_COLOR` styling constant | Step 1 |
-| 9 | Existing widget tests will break; no `test_calendar_source.py` | Steps 3–6 + 8 |
+| 9 | Existing widget tests will break; no `test_calendar_source.py` | Steps 3-6 + 8 |
 | 10 | `CalendarEvent` `date` vs `start_time` ambiguity | Step 2 |

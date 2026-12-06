@@ -14,8 +14,8 @@ A full-screen PyQt6 application for a Raspberry Pi + touch-screen display. It sh
 
 ## Documentation
 
-- **[REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md)** — Repository overview, architecture, data flow, module responsibilities, and testing conventions (useful for LLM agents and new developers).
-- **[AI_GUIDE.md](AI_GUIDE.md)** — Coding conventions, type-hint rules, test patterns, and project-specific rules for AI agents and developers.
+- **[REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md)** - Repository overview, architecture, data flow, module responsibilities, and testing conventions (useful for LLM agents and new developers).
+- **[AI_GUIDE.md](AI_GUIDE.md)** - Coding conventions, type-hint rules, test patterns, and project-specific rules for AI agents and developers.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ A full-screen PyQt6 application for a Raspberry Pi + touch-screen display. It sh
 
 ## Setup & run
 
-The recommended way to manage dependencies is [uv](https://docs.astral.sh/uv/). If it isn't installed yet, install it standalone (no pip needed — this works even on a PEP 668 "externally-managed" system):
+The recommended way to manage dependencies is [uv](https://docs.astral.sh/uv/). If it isn't installed yet, install it standalone (no pip needed - this works even on a PEP 668 "externally-managed" system):
 
 ```sh
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -53,7 +53,7 @@ The app reads its settings from environment variables (defined in [`config/`](co
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `METOFFICE_API_KEY` | **Yes** | — | Met Office DataHub API key. Get one via the [Met Office getting-started guide](https://datahub.metoffice.gov.uk/docs/getting-started). |
+| `METOFFICE_API_KEY` | **Yes** | - | Met Office DataHub API key. Get one via the [Met Office getting-started guide](https://datahub.metoffice.gov.uk/docs/getting-started). |
 | `METOFFICE_LATITUDE` | No | `54.3` | Forecast latitude (e.g. `54.3141`). |
 | `METOFFICE_LONGITUDE` | No | `-7.3` | Forecast longitude (e.g. `-7.4058`). |
 

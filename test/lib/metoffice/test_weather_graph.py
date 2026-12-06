@@ -101,7 +101,7 @@ def test_graph_widget_background_color(qtbot: QtBot) -> None:
 
 
 def test_graph_widget_takes_next_seven_days(qtbot: QtBot) -> None:
-    """Widget should use forecast_days[1:8] — the next 7 days, skipping today."""
+    """Widget should use forecast_days[1:8] - the next 7 days, skipping today."""
     days = _make_days(10)  # 10 days total
     report = _make_report(days)
     widget = WeatherGraphWidget(report_source=lambda: report)
@@ -400,7 +400,7 @@ def test_temp_min_max_lines_are_continuous_from_hourly() -> None:
     )
 
     # The first 48h (the 3 hourly points) are populated from the hourly min/max,
-    # not dropped as None — this is what removed the old flat/blank stretch.
+    # not dropped as None - this is what removed the old flat/blank stretch.
     assert [t for t, _ in min_series[:3]] == [
         base + timedelta(hours=i) for i in range(3)
     ]
@@ -463,7 +463,7 @@ def test_temp_lane_draws_midnight_gridlines(qtbot: QtBot) -> None:
     """The temp lane must paint faint vertical midnight gridlines.
 
     Renders the lane into a pixmap and checks the midnight guide colour
-    (#3A3A5C) appears — i.e. the vertical day-boundary lines are drawn.
+    (#3A3A5C) appears - i.e. the vertical day-boundary lines are drawn.
     """
     days = _make_days(8)
     hourly = _make_hourly([(0, 10, 6, 12, 8), (1, 11, 7, 13, 9), (2, 12, 8, 14, 10)])
@@ -554,7 +554,7 @@ def test_date_labels_are_centred_on_noon(qtbot: QtBot) -> None:
 
     Renders the parent widget and checks that every painted date-label cluster
     sits on the x position the code computes for that day's noon via
-    _x_for_time/_time_window — i.e. the labels sit on the same time-based x as
+    _x_for_time/_time_window - i.e. the labels sit on the same time-based x as
     the vertical guide lines, not evenly spaced across the lane width.
     """
     from config.ui import GRAPH_TEXT_COLOR

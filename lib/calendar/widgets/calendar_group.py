@@ -15,7 +15,7 @@ from lib.calendar.widgets.calendar_list import CalendarListWidget
 class CalendarGroupWidget(QWidget):
     """Container that groups the calendar grid and event list into a single widget.
 
-    Mirrors the pattern of ``WeatherGroupWidget`` — a clean grouping so the
+    Mirrors the pattern of ``WeatherGroupWidget`` - a clean grouping so the
     calendar view can be treated as a single unit (e.g. for stacking or swapping).
 
     When a `report_source` callable is provided, it is forwarded to both the

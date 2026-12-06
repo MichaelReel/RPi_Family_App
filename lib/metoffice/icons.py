@@ -84,7 +84,7 @@ class _IconCaches:
 
     All icon pixmaps are loaded once and reused across DayCardWidget instances
     to avoid repeated disk I/O. The module-level `_caches` singleton is the
-    canonical source — do not create additional instances.
+    canonical source - do not create additional instances.
     """
 
     def __init__(self) -> None:

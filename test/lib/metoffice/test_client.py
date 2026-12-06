@@ -56,7 +56,7 @@ class TestClientCoverage:
         result = get_human_readable_weather()
         assert (
             result is not None
-        )  # hourly fails but daily might work — adapter handles None
+        )  # hourly fails but daily might work - adapter handles None
 
     @patch("lib.metoffice.client.requests.get")
     def test_non_200_status_returns_none(self, mock_get: MagicMock) -> None:

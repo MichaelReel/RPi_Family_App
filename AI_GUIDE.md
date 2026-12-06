@@ -6,11 +6,11 @@
 
 ## Type Hints
 
-- **Every function** must have explicit parameter and return type annotations. No exceptions — not even for `__init__` (use `-> None`).
+- **Every function** must have explicit parameter and return type annotations. No exceptions - not even for `__init__` (use `-> None`).
 - **Use `TypeVar`** for generic functions that operate on multiple related types. Example: `_filter_recent` in `weather_graph.py` uses `_T = TypeVar("_T", HourlyForecastPoint, ThreeHourlyForecastPoint)` with `Sequence[_T]` input and `list[_T]` output.
 - **Use `Sequence`** (from `collections.abc`) for read-only input parameters, `list` for mutable outputs.
-- **No implicit `Optional`** — always write `X | None` explicitly.
-- **No untyped defs** — mypy is configured with `disallow_untyped_defs = true` and `disallow_incomplete_defs = true`.
+- **No implicit `Optional`** - always write `X | None` explicitly.
+- **No untyped defs** - mypy is configured with `disallow_untyped_defs = true` and `disallow_incomplete_defs = true`.
 - **Annotate local variables** in complex functions where the type is not obvious from the assignment.
 - **Use `Final`** for module-level constants that should not be reassigned.
 
@@ -19,8 +19,8 @@
 - **Private methods/attributes:** prefix with `_` (e.g. `_filter_recent`, `_build_lanes`, `_days`).
 - **Public API:** no underscore prefix. Public methods are the ones called from outside the class (e.g. `report_source`, `update_data`).
 - **Constants:** `UPPER_CASE` (e.g. `MET_REFRESH_MS`, `GRAPH_TEMP_MAX_COLOR`).
-- **Config constants** in `config/` are intentionally public (no underscore) — they are the public configuration surface.
-- **In-file tuning constants** (margins, ratios, font sizes) use `_UPPER_CASE: Final[int]` — private to the module.
+- **Config constants** in `config/` are intentionally public (no underscore) - they are the public configuration surface.
+- **In-file tuning constants** (margins, ratios, font sizes) use `_UPPER_CASE: Final[int]` - private to the module.
 - **Test helpers:** `_make_*` prefix (e.g. `_make_days`, `_make_hourly`, `_make_report`).
 - **Test functions:** `test_*` prefix, descriptive of the behaviour being verified.
 
@@ -73,10 +73,10 @@
 - Use blank lines between logical sections within long functions.
 
 ### Module Structure
-- **`config/`** — global configuration (API URLs, UI styling, constants). Leaf module — no imports from `lib/`.
-- **`lib/`** — application logic (widgets, adapters, clients, models).
-- **`demos/`** — standalone demo scripts.
-- **`test/`** — mirrors the `lib/` structure.
+- **`config/`** - global configuration (API URLs, UI styling, constants). Leaf module - no imports from `lib/`.
+- **`lib/`** - application logic (widgets, adapters, clients, models).
+- **`demos/`** - standalone demo scripts.
+- **`test/`** - mirrors the `lib/` structure.
 
 ### Dependency Injection
 - Widgets accept a `report_source: Callable[[], HumanReadableWeatherReport | None]` for data fetching.
@@ -84,11 +84,11 @@
 
 ## Linting & Formatting
 
-- **Ruff** — linting and formatting (configured in `pyproject.toml`).
+- **Ruff** - linting and formatting (configured in `pyproject.toml`).
   - `line-length = 88` (black-compatible)
   - `target-version = "py311"`
   - Rules: `F`, `I`, `UP`, `B`, `SIM`, `C4`
-- **mypy** — static type checking (strict mode).
+- **mypy** - static type checking (strict mode).
   - `disallow_untyped_defs = true`
   - `disallow_incomplete_defs = true`
   - `no_implicit_optional = true`
@@ -107,19 +107,19 @@ make check       # lint + typecheck + test
 
 ## Project-Specific Rules
 
-1. **Never inline `window = MainWindow()`** in `main.py` — the local reference keeps the top-level `QMainWindow` alive. Inlining it lets CPython garbage-collect the window before `app.exec()`.
+1. **Never inline `window = MainWindow()`** in `main.py` - the local reference keeps the top-level `QMainWindow` alive. Inlining it lets CPython garbage-collect the window before `app.exec()`.
 2. **Forecast day skipping:** The grid widget displays days 1-4 (not day 0), treating "today" as already passed.
-3. **`_filter_recent`** drops fine-grained points older than 24h before "now" — this anchors the graph's left edge to the current time.
+3. **`_filter_recent`** drops fine-grained points older than 24h before "now" - this anchors the graph's left edge to the current time.
 4. **Config constants** in `config/` are intentionally public (no underscore prefix).
-5. **In-file tuning constants** use `_UPPER_CASE: Final[int]` — private to the module.
-6. **`report_source`** stays public on `FourDayGridWidget` — it's the DI seam tests and demos assign to.
-7. **`lib/metoffice/icons/weather/spares/`** is git-ignored — unused-but-intentional local asset folder.
+5. **In-file tuning constants** use `_UPPER_CASE: Final[int]` - private to the module.
+6. **`report_source`** stays public on `FourDayGridWidget` - it's the DI seam tests and demos assign to.
+7. **`lib/metoffice/icons/weather/spares/`** is git-ignored - unused-but-intentional local asset folder.
 
 ## Git Conventions
 
-- **One commit per task** — each logical change gets its own commit.
-- **Single-line commit messages** — use one concise line (no multi-line body).
-- **Never push** — pushing is the user's job; the agent only commits locally.
+- **One commit per task** - each logical change gets its own commit.
+- **Single-line commit messages** - use one concise line (no multi-line body).
+- **Never push** - pushing is the user's job; the agent only commits locally.
 - **Update `REPOSITORY_GUIDE.md`** in the same commit as the changes it documents.
 
 ## Language-Specific Rules

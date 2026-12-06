@@ -162,8 +162,8 @@ def test_list_shows_time_range_for_timed_event(qtbot: QtBot) -> None:
     qtbot.addWidget(widget)
 
     text = widget.labels[0].text()
-    # 09:00–10:00 range (bolded) appears immediately after the date.
-    assert "26/11/2026  <b>09:00–10:00</b>  School play (Community hall)" in text
+    # 09:00-10:00 range (bolded) appears immediately after the date.
+    assert "26/11/2026  <b>09:00-10:00</b>  School play (Community hall)" in text
 
 
 def test_list_shows_all_day_for_all_day_event(qtbot: QtBot) -> None:

@@ -51,7 +51,7 @@ class CachedCalendarSource:
             self._fetched_at = time.monotonic()
             return fetched
 
-        # Fetch failed — fall back to stale cache if we have one
+        # Fetch failed - fall back to stale cache if we have one
         if self._events is not None:
             _LOGGER.warning("Calendar fetch failed; serving stale cached events")
             return self._events

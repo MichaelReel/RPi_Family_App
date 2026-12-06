@@ -2,7 +2,7 @@
 
 `get_calendar_events()` fetches the shared calendar's iCal feed and parses it
 into a list of `CalendarEvent` objects. It returns `None` on any failure
-(missing env var, network error, parse error) — the same contract as
+(missing env var, network error, parse error) - the same contract as
 `lib.metoffice.client.get_human_readable_weather()`.
 """
 

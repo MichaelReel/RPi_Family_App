@@ -72,7 +72,7 @@ class MainWindow(QMainWindow):
 
     def _build_weather_section(self, bg_color: str) -> SwappingContainerWidget:
         """Build the swapping weather container (group + graph pages)."""
-        # Shared cached weather source — both widgets hit the API at most
+        # Shared cached weather source - both widgets hit the API at most
         # once per MET_REFRESH_MS interval instead of each calling it independently.
         weather_source = CachedWeatherSource()
 
@@ -91,7 +91,7 @@ class MainWindow(QMainWindow):
             report_source=weather_source.get_report,
             bg_color=bg_color,
         )
-        # Shared cached calendar source — both the grid and list widgets hit
+        # Shared cached calendar source - both the grid and list widgets hit
         # the iCal feed at most once per CALENDAR_REFRESH_MS interval.
         calendar_source = CachedCalendarSource()
         calendar_group = CalendarGroupWidget(

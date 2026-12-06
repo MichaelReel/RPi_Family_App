@@ -4,7 +4,7 @@ Fetches, adapts, and renders Met Office DataHub forecasts for the family display
 
 ## Setup
 
-Configuration is read from environment variables (see [`config/`](../../config/)). The only required one is `METOFFICE_API_KEY` — obtain it from the [Met Office DataHub getting-started guide](https://datahub.metoffice.gov.uk/docs/getting-started). `METOFFICE_LATITUDE` and `METOFFICE_LONGITUDE` are optional (defaults `54.3` / `-7.3`).
+Configuration is read from environment variables (see [`config/`](../../config/)). The only required one is `METOFFICE_API_KEY` - obtain it from the [Met Office DataHub getting-started guide](https://datahub.metoffice.gov.uk/docs/getting-started). `METOFFICE_LATITUDE` and `METOFFICE_LONGITUDE` are optional (defaults `54.3` / `-7.3`).
 
 Full setup and run instructions live in the [root README](../../README.md).
 
@@ -19,4 +19,4 @@ Full setup and run instructions live in the [root README](../../README.md).
 | `weather_source.py` | Refreshes the forecast on a timer and exposes it to the widgets. |
 | `icons.py` | Loads and caches the weather / stats icon pixmaps. |
 | `widgets/` | Qt widgets: `weather_group`, `weather_graph`, `day_card`, `four_day_grid`, `location_label`. |
-| `icons/` | Icon assets — `weather/` (forecast codes) and `stats/` (metric glyphs). |
+| `icons/` | Icon assets - `weather/` (forecast codes) and `stats/` (metric glyphs). |
