@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from logging import Logger, getLogger
 from typing import Final
 
@@ -128,12 +129,22 @@ class CalendarListWidget(QWidget):
         self._pad_to_slot_count()
 
     def _format_live_event(self, event: CalendarEvent) -> str:
-        """Format a live event as `DD/MM/YYYY — Title (Location)`."""
+        """Format a live event as `DD/MM/YYYY  <b>HH:MM–HH:MM</b>  Title (Location)`."""
         date_str = event.date.strftime("%d/%m/%Y")
+        time_str = self._format_event_time(event)
         text = event.title
         if event.location:
             text = f"{text} ({event.location})"
-        return f"{date_str}  {text}"
+        return f"{date_str}  <b>{time_str}</b>  {text}"
+
+    @staticmethod
+    def _format_event_time(event: CalendarEvent) -> str:
+        """Return "All day" for all-day events, else an `HH:MM–HH:MM` range."""
+        if event.start_time.time() == datetime.min.time():
+            return "All day"
+        start = event.start_time.strftime("%H:%M")
+        end = event.end_time.strftime("%H:%M")
+        return f"{start}–{end}"
 
     def _add_live_event_label(self, event: CalendarEvent) -> None:
         """Create a month-tinted label with a distinct marker for a live event.

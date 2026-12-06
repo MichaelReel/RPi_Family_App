@@ -7,6 +7,7 @@ color and marker, which lets the grid dot and the event-list marker for a
 given event match exactly across refreshes.
 """
 
+from hashlib import sha256
 from typing import Final
 
 from lib.calendar.google_client import CalendarEvent
@@ -52,8 +53,14 @@ def _identity(event: CalendarEvent) -> int:
     Uses the date, title and start time so that the same event always
     produces the same value, while different events (even on the same day)
     produce different values.
+
+    A SHA-256 digest is used rather than the built-in ``hash()`` because
+    ``hash()`` is randomised per process (PYTHONHASHSEED), which would make
+    the color/marker assignment change on every run and could let two events
+    on the same day collide.
     """
-    return hash((event.date, event.title, event.start_time))
+    key = f"{event.date}|{event.title}|{event.start_time}"
+    return int.from_bytes(sha256(key.encode("utf-8")).digest()[:8], "big")
 
 
 def event_color(event: CalendarEvent) -> str:

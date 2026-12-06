@@ -152,3 +152,33 @@ def test_list_live_event_rows_show_matching_marker(qtbot: QtBot) -> None:
     # The marker glyph and its color must match the shared event_colors module.
     assert event_marker(event) in label.text()
     assert event_color(event) in label.text()
+
+
+def test_list_shows_time_range_for_timed_event(qtbot: QtBot) -> None:
+    """A timed event should show its start and end times just after the date."""
+    event = _make_event(26, "School play", "Community hall")
+    source = lambda: [event]  # noqa: E731
+    widget = CalendarListWidget(report_source=source)
+    qtbot.addWidget(widget)
+
+    text = widget.labels[0].text()
+    # 09:00–10:00 range (bolded) appears immediately after the date.
+    assert "26/11/2026  <b>09:00–10:00</b>  School play (Community hall)" in text
+
+
+def test_list_shows_all_day_for_all_day_event(qtbot: QtBot) -> None:
+    """An all-day event (start_time normalised to midnight) should show 'All day'."""
+    event = CalendarEvent(
+        date=date(2026, 11, 26),
+        title="Family day out",
+        location="Park",
+        description="All day",
+        start_time=datetime(2026, 11, 26, 0, 0),
+        end_time=datetime(2026, 11, 26, 0, 0),
+    )
+    source = lambda: [event]  # noqa: E731
+    widget = CalendarListWidget(report_source=source)
+    qtbot.addWidget(widget)
+
+    text = widget.labels[0].text()
+    assert "26/11/2026  <b>All day</b>  Family day out (Park)" in text
