@@ -14,6 +14,10 @@ from lib.calendar.google_client import CalendarEvent
 
 _LOGGER: Final[Logger] = getLogger(__name__)
 
+# Fixed number of rows in the event list so the widget height stays
+# consistent regardless of how many events are currently displayed.
+_LIST_SLOTS: Final[int] = 12
+
 
 @dataclass(frozen=True)
 class FamilyEvent:
@@ -91,7 +95,7 @@ class CalendarListWidget(QWidget):
         self._render_live_events(live_events)
 
     def _build_ui(self) -> None:
-        """Build the vertical list of event labels."""
+        """Build the vertical list of event labels (padded to _LIST_SLOTS rows)."""
         layout: QVBoxLayout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(4)
@@ -99,19 +103,8 @@ class CalendarListWidget(QWidget):
         self._layout: QVBoxLayout = layout
 
         for event in self._events:
-            label = QLabel(f"{event.date_str}  {event.text}")
-            label.setAlignment(
-                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-            )
-            label.setStyleSheet(
-                f"QLabel {{"
-                f"color: {CALENDAR_LIST_TEXT_COLOR};"
-                f"font-family: {UI_FONT_FAMILY}, sans-serif;"
-                f"font-size: 16px;"
-                f"}}"
-            )
-            self._labels.append(label)
-            layout.addWidget(label)
+            self._add_label(f"{event.date_str}  {event.text}")
+        self._pad_to_slot_count()
 
     def _clear_labels(self) -> None:
         """Remove all rendered labels from the layout."""
@@ -121,16 +114,18 @@ class CalendarListWidget(QWidget):
         self._labels.clear()
 
     def _render_family_events(self) -> None:
-        """Render the hardcoded FAMILY_EVENTS fallback list."""
+        """Render the hardcoded FAMILY_EVENTS fallback list (padded to _LIST_SLOTS)."""
         self._clear_labels()
         for event in self._events:
             self._add_label(f"{event.date_str}  {event.text}")
+        self._pad_to_slot_count()
 
     def _render_live_events(self, live_events: list[CalendarEvent]) -> None:
-        """Render live CalendarEvent objects as labels."""
+        """Render live CalendarEvent objects as labels (padded to _LIST_SLOTS)."""
         self._clear_labels()
         for event in live_events:
             self._add_live_event_label(event)
+        self._pad_to_slot_count()
 
     def _format_live_event(self, event: CalendarEvent) -> str:
         """Format a live event as `DD/MM/YYYY — Title (Location)`."""
@@ -165,6 +160,21 @@ class CalendarListWidget(QWidget):
         )
         self._labels.append(label)
         self._layout.addWidget(label)
+
+    def _pad_to_slot_count(self) -> None:
+        """Add empty placeholder labels so the list always has _LIST_SLOTS rows."""
+        while len(self._labels) < _LIST_SLOTS:
+            label = QLabel("")
+            label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            label.setStyleSheet(
+                f"QLabel {{"
+                f"color: {CALENDAR_LIST_TEXT_COLOR};"
+                f"font-family: {UI_FONT_FAMILY}, sans-serif;"
+                f"font-size: 16px;"
+                f"}}"
+            )
+            self._labels.append(label)
+            self._layout.addWidget(label)
 
     def _add_label(self, text: str) -> None:
         """Create a styled label and append it to the layout."""

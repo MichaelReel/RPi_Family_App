@@ -16,28 +16,28 @@ from lib.calendar.widgets.calendar_list import (
 
 
 def test_list_renders_hardcoded_events(qtbot: QtBot) -> None:
-    """The list should render all hardcoded family events."""
+    """The list should render all hardcoded family events, padded to 12 rows."""
     widget = CalendarListWidget()
     qtbot.addWidget(widget)
-    assert len(widget.labels) == len(FAMILY_EVENTS)
-    for label, event in zip(widget.labels, FAMILY_EVENTS, strict=True):
+    assert len(widget.labels) == 12
+    for label, event in zip(widget.labels[: len(FAMILY_EVENTS)], FAMILY_EVENTS, strict=True):
         assert event.text in label.text()
         assert event.date_str in label.text()
 
 
 def test_list_has_correct_number_of_items(qtbot: QtBot) -> None:
-    """The list should have the correct number of items."""
+    """The list should always have exactly 12 rows (padded with empty slots)."""
     widget = CalendarListWidget()
     qtbot.addWidget(widget)
-    assert len(widget.labels) == 5
+    assert len(widget.labels) == 12
 
 
 def test_list_with_custom_events(qtbot: QtBot) -> None:
-    """The list should render custom events when provided."""
+    """The list should render custom events when provided, padded to 12 rows."""
     custom = [FamilyEvent(date_str="01/01/2027", text="New Year")]
     widget = CalendarListWidget(events=custom)
     qtbot.addWidget(widget)
-    assert len(widget.labels) == 1
+    assert len(widget.labels) == 12
     assert "New Year" in widget.labels[0].text()
     assert "01/01/2027" in widget.labels[0].text()
 
@@ -69,7 +69,7 @@ def test_list_renders_live_events(qtbot: QtBot) -> None:
     widget = CalendarListWidget(report_source=source)
     qtbot.addWidget(widget)
 
-    assert len(widget.labels) == 2
+    assert len(widget.labels) == 12
     assert "School play" in widget.labels[0].text()
     assert "Community hall" in widget.labels[0].text()
     assert "26/11/2026" in widget.labels[0].text()
@@ -84,8 +84,8 @@ def test_list_falls_back_to_family_events_on_none(qtbot: QtBot) -> None:
     widget = CalendarListWidget(report_source=source)
     qtbot.addWidget(widget)
 
-    assert len(widget.labels) == len(FAMILY_EVENTS)
-    for label, event in zip(widget.labels, FAMILY_EVENTS, strict=True):
+    assert len(widget.labels) == 12
+    for label, event in zip(widget.labels[: len(FAMILY_EVENTS)], FAMILY_EVENTS, strict=True):
         assert event.text in label.text()
         assert event.date_str in label.text()
 
@@ -96,7 +96,7 @@ def test_list_falls_back_to_family_events_on_empty(qtbot: QtBot) -> None:
     widget = CalendarListWidget(report_source=source)
     qtbot.addWidget(widget)
 
-    assert len(widget.labels) == len(FAMILY_EVENTS)
+    assert len(widget.labels) == 12
 
 
 def test_list_refresh_updates_events(qtbot: QtBot) -> None:
@@ -112,7 +112,7 @@ def test_list_refresh_updates_events(qtbot: QtBot) -> None:
     events.append(_make_event(28, "Second event", "New location"))
     widget.refresh()
 
-    assert len(widget.labels) == 1
+    assert len(widget.labels) == 12
     assert "Second event" in widget.labels[0].text()
     assert "New location" in widget.labels[0].text()
     assert "28/11/2026" in widget.labels[0].text()
@@ -134,7 +134,7 @@ def test_list_live_event_rows_tinted_with_month_color(qtbot: QtBot) -> None:
     widget = CalendarListWidget(report_source=source)
     qtbot.addWidget(widget)
 
-    assert len(widget.labels) == 2
+    assert len(widget.labels) == 12
     # November event row uses the November month color...
     assert CALENDAR_MONTH_COLORS[11] in widget.labels[0].styleSheet()
     # ...and the December event row uses the December month color.
