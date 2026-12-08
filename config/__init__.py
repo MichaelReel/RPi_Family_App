@@ -8,6 +8,7 @@ everywhere (client, weather_source, tests, demos).
 
 from config.calendar import (
     CALENDAR_EVENT_WINDOW_DAYS,
+    CALENDAR_EVENT_WINDOW_DAYS_BACK,
     CALENDAR_REFRESH_MS,
     GOOGLE_SHARED_CALENDAR,
 )
@@ -23,6 +24,7 @@ from config.metoffice import (
 
 __all__ = [
     "CALENDAR_EVENT_WINDOW_DAYS",
+    "CALENDAR_EVENT_WINDOW_DAYS_BACK",
     "CALENDAR_REFRESH_MS",
     "GOOGLE_SHARED_CALENDAR",
     "MET_DAILY_URL",

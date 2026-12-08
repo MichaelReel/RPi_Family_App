@@ -50,16 +50,23 @@ _EVENT_MARKERS: Final[tuple[str, ...]] = (
 def _identity(event: CalendarEvent) -> int:
     """Return a stable hash for an event's identity.
 
-    Uses the date, title and start time so that the same event always
-    produces the same value, while different events (even on the same day)
-    produce different values.
+    For recurring events (those with a `series_id`), the identity is derived
+    from the series identifier so that all occurrences of the same recurring
+    event share the same color and marker.
+
+    For non-recurring events, the identity is derived from the date, title
+    and start time so that different events (even on the same day) produce
+    different values.
 
     A SHA-256 digest is used rather than the built-in ``hash()`` because
     ``hash()`` is randomised per process (PYTHONHASHSEED), which would make
     the color/marker assignment change on every run and could let two events
     on the same day collide.
     """
-    key = f"{event.date}|{event.title}|{event.start_time}"
+    if event.series_id is not None:
+        key = f"series|{event.series_id}"
+    else:
+        key = f"{event.date}|{event.title}|{event.start_time}"
     return int.from_bytes(sha256(key.encode("utf-8")).digest()[:8], "big")
 
 

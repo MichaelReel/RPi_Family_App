@@ -46,3 +46,62 @@ def test_color_and_marker_are_consistent_per_event() -> None:
     # The color is a hex value and the marker is a single glyph.
     assert event_color(event).startswith("#")
     assert len(event_marker(event)) == 1
+
+
+def test_recurring_event_occurrences_share_same_glyph() -> None:
+    """All occurrences of the same recurring event must share the same color and marker."""
+    series_id = "2026-11-20 09:00:00|Daily standup"
+    event_a = CalendarEvent(
+        date=date(2026, 11, 22),
+        title="Daily standup",
+        location="Room 1",
+        description="Standup",
+        start_time=datetime(2026, 11, 22, 9, 0),
+        end_time=datetime(2026, 11, 22, 10, 0),
+        series_id=series_id,
+    )
+    event_b = CalendarEvent(
+        date=date(2026, 11, 23),
+        title="Daily standup",
+        location="Room 1",
+        description="Standup",
+        start_time=datetime(2026, 11, 23, 9, 0),
+        end_time=datetime(2026, 11, 23, 10, 0),
+        series_id=series_id,
+    )
+    event_c = CalendarEvent(
+        date=date(2026, 11, 24),
+        title="Daily standup",
+        location="Room 1",
+        description="Standup",
+        start_time=datetime(2026, 11, 24, 9, 0),
+        end_time=datetime(2026, 11, 24, 10, 0),
+        series_id=series_id,
+    )
+    # All occurrences share the same color and marker.
+    assert event_color(event_a) == event_color(event_b) == event_color(event_c)
+    assert event_marker(event_a) == event_marker(event_b) == event_marker(event_c)
+
+
+def test_different_recurring_series_get_distinct_glyphs() -> None:
+    """Two different recurring series must get distinct colors and markers."""
+    event_a = CalendarEvent(
+        date=date(2026, 11, 22),
+        title="Daily standup",
+        location="Room 1",
+        description="Standup",
+        start_time=datetime(2026, 11, 22, 9, 0),
+        end_time=datetime(2026, 11, 22, 10, 0),
+        series_id="2026-11-20 09:00:00|Daily standup",
+    )
+    event_b = CalendarEvent(
+        date=date(2026, 11, 22),
+        title="Weekly review",
+        location="Room 2",
+        description="Review",
+        start_time=datetime(2026, 11, 22, 14, 0),
+        end_time=datetime(2026, 11, 22, 15, 0),
+        series_id="2026-11-16 14:00:00|Weekly review",
+    )
+    assert event_color(event_a) != event_color(event_b)
+    assert event_marker(event_a) != event_marker(event_b)
