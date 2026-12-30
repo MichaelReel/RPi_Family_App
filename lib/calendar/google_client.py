@@ -61,8 +61,8 @@ def get_calendar_events() -> list[CalendarEvent] | None:
 
     try:
         response = requests.get(url, timeout=_HTTP_TIMEOUT)
-    except RequestException as req_error:
-        _LOGGER.error("Exception occurred fetching calendar feed: %s", req_error)
+    except Exception as fetch_error:  # DNS/socket errors may escape RequestException
+        _LOGGER.error("Exception occurred fetching calendar feed: %s", fetch_error)
         return None
 
     if response.status_code != 200:
@@ -75,7 +75,12 @@ def get_calendar_events() -> list[CalendarEvent] | None:
         _LOGGER.error("Failed to parse iCal feed: %s", parse_error)
         return None
 
-    events = _extract_events(calendar)
+    try:
+        events = _extract_events(calendar)
+    except Exception as extract_error:  # RRULE or unexpected iCal structures may throw
+        _LOGGER.error("Failed to extract events from calendar: %s", extract_error)
+        return None
+
     return sorted(events, key=lambda event: event.start_time)
 
 

@@ -1,5 +1,6 @@
 """Tests for the Google Calendar iCal client (lib/calendar/google_client.py)."""
 
+import socket
 from datetime import date, datetime
 from http import HTTPStatus
 from unittest.mock import MagicMock, patch
@@ -461,3 +462,55 @@ class TestGetCalendarEvents:
         assert date(2026, 11, 23) in dates
         assert date(2026, 11, 24) in dates
         assert date(2026, 11, 25) in dates
+
+    @patch("lib.calendar.google_client.requests.get")
+    def test_socket_gaierror_returns_none(
+        self, mock_get: MagicMock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A DNS resolution error (socket.gaierror) should be caught and return None.
+
+        Regression test for the crash after extended runtime when urllib3 raises a
+        socket-level DNS error that does not subclass requests.RequestException.
+        """
+        monkeypatch.setattr(
+            "lib.calendar.google_client.GOOGLE_SHARED_CALENDAR",
+            "https://example.com/calendar.ics",
+        )
+        mock_get.side_effect = socket.gaierror(-2, "Name or service not known")
+
+        assert get_calendar_events() is None
+
+    @patch("lib.calendar.google_client.requests.get")
+    def test_os_error_returns_none(
+        self, mock_get: MagicMock, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A generic OSError should be caught and return None."""
+        monkeypatch.setattr(
+            "lib.calendar.google_client.GOOGLE_SHARED_CALENDAR",
+            "https://example.com/calendar.ics",
+        )
+        mock_get.side_effect = OSError("Network is unreachable")
+
+        assert get_calendar_events() is None
+
+    @patch("lib.calendar.google_client._extract_events")
+    @patch("lib.calendar.google_client.requests.get")
+    def test_extract_events_failure_returns_none(
+        self,
+        mock_get: MagicMock,
+        mock_extract: MagicMock,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """If _extract_events raises, get_calendar_events should return None.
+
+        Regression test for unguarded RRULE or unexpected iCal structure errors.
+        """
+        monkeypatch.setattr(
+            "lib.calendar.google_client.GOOGLE_SHARED_CALENDAR",
+            "https://example.com/calendar.ics",
+        )
+        mock_get.return_value = _mock_response(_VALID_FEED.encode())
+        mock_extract.side_effect = ValueError("Malformed RRULE")
+
+        with freeze_time("2026-11-25 12:00:00"):
+            assert get_calendar_events() is None
