@@ -108,5 +108,5 @@ class UPSReader:
         Returns ``True`` if AC power is connected, ``False`` otherwise.
         """
         ac_pin = InputDevice(self._ac_gpio_pin, pull_up=True)
-        # Pin reads low (0 / not pressed) when AC is connected.
-        return not ac_pin.is_pressed
+        # Pin reads low (0 / not active) when AC is connected.
+        return not ac_pin.is_active

@@ -118,9 +118,9 @@ class TestReadACState:
     def test_returns_true_when_ac_connected(
         self, reader: UPSReader, mock_input_device_class: MagicMock
     ) -> None:
-        # Pin low / not pressed means AC mains is connected.
+        # Pin low / not active means AC mains is connected.
         pin_mock = MagicMock()
-        pin_mock.is_pressed = False
+        pin_mock.is_active = False
         mock_input_device_class.return_value = pin_mock
 
         assert reader._read_ac_state() is True
@@ -128,9 +128,9 @@ class TestReadACState:
     def test_returns_false_when_on_battery(
         self, reader: UPSReader, mock_input_device_class: MagicMock
     ) -> None:
-        # Pin high / pressed means running on battery.
+        # Pin high / active means running on battery.
         pin_mock = MagicMock()
-        pin_mock.is_pressed = True
+        pin_mock.is_active = True
         mock_input_device_class.return_value = pin_mock
 
         assert reader._read_ac_state() is False
@@ -152,8 +152,8 @@ class TestReadStatus:
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
-        # Pin not pressed means AC mains connected.
-        pin_mock.is_pressed = False
+        # Pin not active means AC mains connected.
+        pin_mock.is_active = False
         mock_input_device_class.return_value = pin_mock
 
         status = reader.read_status()
@@ -176,8 +176,8 @@ class TestReadStatus:
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
-        # Pin pressed means on battery, so not charging.
-        pin_mock.is_pressed = True
+        # Pin active means on battery, so not charging.
+        pin_mock.is_active = True
         mock_input_device_class.return_value = pin_mock
 
         status = reader.read_status()
@@ -199,7 +199,7 @@ class TestReadStatus:
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
-        pin_mock.is_pressed = False
+        pin_mock.is_active = False
         mock_input_device_class.return_value = pin_mock
 
         status = reader.read_status()
