@@ -75,16 +75,16 @@ If no UPS is detected, the widget hides itself entirely.
 ---
 
 ### T5: Add tests (`test/lib/ups/test_battery_reader.py`, `test/lib/ups/widgets/test_battery_indicator.py`)
-- [ ] `test_battery_reader.py`:
+- [x] `test_battery_reader.py`:
   - Test `is_available()` returns False when I2C probe fails (mock smbus2)
   - Test `read_status()` returns correct BatteryStatus with mocked I2C + GPIO
   - Test graceful failure (returns None on IOError)
-- [ ] `test_battery_indicator.py`:
+- [x] `test_battery_indicator.py`:
   - Test widget hides itself when reader unavailable (mock returns None)
   - Test widget shows battery icon with correct fill level for given capacity
   - Test colour changes at 50% and 25% thresholds
   - Test AC indicator visibility
-- [ ] Uses `pytest-qt` (`qtbot`) per project conventions
+- [x] Uses `pytest-qt` (`qtbot`) per project conventions
 - **Commit:** "T5: add UPS battery reader and widget tests"
 
 ---

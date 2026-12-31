@@ -35,6 +35,13 @@ class _BatteryIcon(QWidget):
             self._BATTERY_HEIGHT,
         )
 
+    def update_status(self, status: BatteryStatus) -> None:
+        """Store the latest reading and repaint."""
+        self._capacity_pct = status.capacity_pct
+        self._ac_connected = status.ac_connected
+        self._charging = status.charging
+        self.update()
+
     def paintEvent(self, event: object) -> None:  # noqa: N802
         """Draw the battery outline, fill bar, and AC indicator."""
         painter = QPainter(self)
@@ -170,15 +177,17 @@ class BatteryIndicatorWidget(QWidget):
     def _poll_status(self) -> None:
         """Read the UPS status and update the display, or hide if unavailable."""
         if self._available is None:
-            if self._reader is None or not self._reader.is_available():
+            if self._reader is None:
+                # No reader injected: nothing to poll; keep widget hidden.
+                self.hide()
+                self._timer.stop()
+                return
+            if not self._reader.is_available():
                 _LOGGER.info("No UPS detected; hiding battery indicator")
                 self.hide()
                 self._timer.stop()
                 return
             self._available = True
-
-        if self._reader is None:
-            return
 
         status = self._reader.read_status()
         if status is None:
