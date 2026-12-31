@@ -64,12 +64,12 @@ If no UPS is detected, the widget hides itself entirely.
 ---
 
 ### T4: Integrate into main layout
-- [ ] Modify `main.py`:
+- [x] Modify `main.py`:
   - Import `BatteryIndicatorWidget` and `UPSReader`
   - Wrap clock + battery widget in a horizontal `QHBoxLayout` (clock on left, battery on right)
   - Add this row to `_main_layout` instead of just the clock alone
   - Battery reader instantiated once at startup; passed to widget via DI
-- [ ] Ensure the weather swapping container still fills remaining vertical space
+- [x] Ensure the weather swapping container still fills remaining vertical space
 - **Commit:** "T4: integrate battery indicator into main layout"
 
 ---

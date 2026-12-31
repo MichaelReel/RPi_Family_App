@@ -1,4 +1,11 @@
-from PyQt6.QtWidgets import QApplication, QBoxLayout, QMainWindow, QPushButton, QWidget
+from PyQt6.QtWidgets import (
+    QApplication,
+    QBoxLayout,
+    QHBoxLayout,
+    QMainWindow,
+    QPushButton,
+    QWidget,
+)
 
 from config import WEATHER_SWAP_MS
 from config.ui import (
@@ -13,6 +20,8 @@ from lib.clock.widgets.live_clock import LiveClockWidget
 from lib.metoffice.weather_source import CachedWeatherSource
 from lib.metoffice.widgets.weather_graph import WeatherGraphWidget
 from lib.metoffice.widgets.weather_group import WeatherGroupWidget
+from lib.ups.battery_reader import UPSReader
+from lib.ups.widgets.battery_indicator import BatteryIndicatorWidget
 from lib.widgets.swapping_container import SwappingContainerWidget
 
 
@@ -43,11 +52,19 @@ class MainWindow(QMainWindow):
             day_color=day_color,
             date_color=date_color,
         )
+        ups_reader = UPSReader()
+        battery_widget = BatteryIndicatorWidget(reader=ups_reader)
         self._weather_container: SwappingContainerWidget = self._build_weather_section(
             bg_color=bg_color
         )
 
-        self._main_layout.addWidget(self._clock_widget)
+        # Clock row with battery indicator beside it
+        clock_row = QHBoxLayout()
+        clock_row.setContentsMargins(0, 0, 0, 0)
+        clock_row.addWidget(self._clock_widget, stretch=1)
+        clock_row.addWidget(battery_widget, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        self._main_layout.addLayout(clock_row)
         self._main_layout.addWidget(self._weather_container)
         self._main_layout.addWidget(self._add_exit_button())
 
