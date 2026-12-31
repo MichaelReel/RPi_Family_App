@@ -43,7 +43,7 @@ If no UPS is detected, the widget hides itself entirely.
 ---
 
 ### T3: Create battery indicator widget (`lib/ups/widgets/battery_indicator.py`)
-- [ ] Create `BatteryIndicatorWidget(QWidget)`:
+- [x] Create `BatteryIndicatorWidget(QWidget)`:
   - Accepts an optional `reader: UPSReader | None` (dependency injection for testing)
   - Uses a QTimer to poll the reader every 10 seconds
   - On first poll, if reader returns None or raises, calls `self.hide()` permanently
@@ -58,7 +58,7 @@ If no UPS is detected, the widget hides itself entirely.
     - Text colour: `APP_TEXT_COLOR` (`#0000aa`) or white on dark bg
   - Widget is compact (~80px wide, auto height)
   - Uses `QPainter` for the battery graphic (no external image assets needed)
-- [ ] Type annotations on every function
+- [x] Type annotations on every function
 - **Commit:** "T3: create BatteryIndicatorWidget"
 
 ---
