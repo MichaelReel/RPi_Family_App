@@ -5,10 +5,12 @@ description = "A PyQt6 Raspberry Pi display app: live clock + Met Office weather
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "gpiozero>=2.0",
     "icalendar>=5.0.0",
     "marshmallow>=4.3.0",
     "pyqt6",
     "requests>=2.34.2",
+    "smbus2>=0.4.0",
 ]
 
 [dependency-groups]

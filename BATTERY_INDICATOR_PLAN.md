@@ -19,8 +19,8 @@ If no UPS is detected, the widget hides itself entirely.
 ## Tasks
 
 ### T1: Add hardware dependencies
-- [ ] Add `smbus2>=0.4.0` and `gpiozero>=2.0` to `pyproject.toml` dependencies
-- [ ] Run `uv sync` to install
+- [x] Add `smbus2>=0.4.0` and `gpiozero>=2.0` to `pyproject.toml` dependencies
+- [x] Run `uv sync` to install
 - **Commit:** "T1: add smbus2 and gpiozero dependencies"
 
 ---
