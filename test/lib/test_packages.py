@@ -36,3 +36,13 @@ def test_clock_widgets_package_importable() -> None:
 def test_widgets_package_importable() -> None:
     """lib/widgets/__init__.py should be importable."""
     importlib.import_module("lib.widgets")
+
+
+def test_ups_package_importable() -> None:
+    """lib/ups/__init__.py should be importable."""
+    importlib.import_module("lib.ups")
+
+
+def test_ups_widgets_package_importable() -> None:
+    """lib/ups/widgets/__init__.py should be importable."""
+    importlib.import_module("lib.ups.widgets")

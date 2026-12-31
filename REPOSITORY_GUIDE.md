@@ -62,6 +62,12 @@ RPi_Family_App/
 │   │       └── calendar_group.py    # Groups grid + list into a single widget
 │   ├── clock/widgets/live_clock.py  # Live clock PyQt6 widget
 │   ├── widgets/swapping_container.py  # Generic auto-swapping page container
+│   ├── ups/
+│   │   ├── __init__.py
+│   │   ├── battery_reader.py        # UPS fuel gauge I2C/GPIO reader (X120x HAT)
+│   │   └── widgets/
+│   │       ├── __init__.py
+│   │       └── battery_indicator.py # Battery status widget (icon + percent label)
 │   └── metoffice/
 │       ├── client.py                # HTTP client for Met Office API
 │       ├── adapter.py               # Domain adapter: raw schema → human-readable models
@@ -91,6 +97,9 @@ RPi_Family_App/
     │   ├── test_weather_graph.py    # Weather graph widget tests
     │   ├── test_weather_source.py   # Cached weather source tests
     │   └── test_widget.py           # Weather widget tests
+    ├── lib/ups/
+    │   ├── test_battery_reader.py   # UPS reader tests (mocked I2C/GPIO)
+    │   └── widgets/test_battery_indicator.py  # Battery indicator widget tests
     ├── lib/widgets/test_swapping_container.py  # Swapping container tests
     ├── lib/test_packages.py         # Package import tests
     └── test_data/
@@ -245,6 +254,18 @@ Met Office API (HTTP JSON)
 - `update_clock()` method updates time labels with HTML-formatted seconds in smaller font
 - Background `QTimer` updates every second
 
+### `lib/ups/battery_reader.py`
+- `UPSReader` - reads battery state from an X120x UPS HAT (I2C fuel gauge + GPIO AC detect)
+- `is_available()` probes the I2C bus to check if a UPS is present
+- `read_status()` returns a frozen `BatteryStatus` dataclass (`capacity_pct`, `ac_connected`, `charging`) or `None` on hardware failure
+- Capacity is read from register 4 of the fuel gauge (raw full scale = 256, converted to a percentage); charging is inferred from AC connected + capacity < 100%
+
+### `lib/ups/widgets/battery_indicator.py`
+- `BatteryIndicatorWidget` - compact widget showing battery icon, percentage label, and charging bolt
+- Polls the injected `UPSReader` every 10 seconds (`_POLL_INTERVAL_MS`)
+- Fill bar colour changes at 50% (green) and 25% (yellow/red) thresholds; lightning bolt drawn when AC connected and charging
+- Hides itself and stops polling if no UPS is detected or a read fails
+
 ---
 
 ## Testing Conventions
@@ -265,7 +286,7 @@ Met Office API (HTTP JSON)
 - `test/test_data/metoffice_sitespecific_point_daily/model.py` - `expected_human_report_snapshot` pytest fixture
 
 ### Current Test Coverage
-104 tests across 13 test modules:
+169 tests across 15 test modules:
 
 | Module | Test File | Tests |
 |--------|-----------|-------|
@@ -280,8 +301,10 @@ Met Office API (HTTP JSON)
 | `metoffice/weather_source.py` | `test/lib/metoffice/test_weather_source.py` | 7 |
 | `metoffice/widgets/` | `test/lib/metoffice/test_widget.py` | 11 |
 | `metoffice/widgets/weather_graph.py` | `test/lib/metoffice/test_weather_graph.py` | 15 |
+| `ups/battery_reader.py` | `test/lib/ups/test_battery_reader.py` | 13 |
+| `ups/widgets/battery_indicator.py` | `test/lib/ups/widgets/test_battery_indicator.py` | 11 |
 | `widgets/swapping_container.py` | `test/lib/widgets/test_swapping_container.py` | 9 |
-| package imports | `test/lib/test_packages.py` | 7 |
+| package imports | `test/lib/test_packages.py` | 9 |
 
 ### Running Tests
 ```bash
@@ -311,6 +334,8 @@ uv run pytest test/ -v
 | `PyQt6` | GUI framework (widgets, layouts, timers, painters) |
 | `requests` | HTTP client for Met Office API |
 | `marshmallow` | JSON schema deserialization (domain models) |
+| `smbus2` | I2C bus access for the UPS fuel gauge (Raspberry Pi only) |
+| `gpiozero` | GPIO access for UPS AC power detection (Raspberry Pi only) |
 
 ### Dev Dependencies
 

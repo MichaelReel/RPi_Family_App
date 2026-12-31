@@ -90,8 +90,8 @@ If no UPS is detected, the widget hides itself entirely.
 ---
 
 ### T6: Update documentation
-- [ ] Update `REPOSITORY_GUIDE.md` to document the new `lib/ups/` module
-- [ ] Add directory structure entry for `lib/ups/`
+- [x] Update `REPOSITORY_GUIDE.md` to document the new `lib/ups/` module
+- [x] Add directory structure entry for `lib/ups/`
 - **Commit:** "T6: update REPOSITORY_GUIDE.md with UPS module docs" (within same commit as final task)
 
 ---
