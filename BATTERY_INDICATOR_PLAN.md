@@ -26,9 +26,9 @@ If no UPS is detected, the widget hides itself entirely.
 ---
 
 ### T2: Create UPS battery reader module (`lib/ups/battery_reader.py`)
-- [ ] Create `lib/ups/__init__.py` (empty package init)
-- [ ] Create `lib/ups/widgets/__init__.py` (empty package init)
-- [ ] Create `lib/ups/battery_reader.py`:
+- [x] Create `lib/ups/__init__.py` (empty package init)
+- [x] Create `lib/ups/widgets/__init__.py` (empty package init)
+- [x] Create `lib/ups/battery_reader.py`:
   - `BatteryStatus` dataclass with fields: `capacity_pct: float`, `ac_connected: bool`, `charging: bool`
   - `UPSReader` class with:
     - `__init__(self, bus_number: int = 1, i2c_address: int = 0x36, ac_gpio_pin: int = 16)`
@@ -37,7 +37,7 @@ If no UPS is detected, the widget hides itself entirely.
   - Uses `smbus2.SMBus` for I2C reads (capacity from register 4, byte-swapped)
   - Uses `gpiozero.InputDevice` for GPIO pin 16
   - Gracefully handles I2C/GPIO errors (returns None rather than crashing)
-- [ ] Type annotations on every function (per AI_GUIDE.md)
+- [x] Type annotations on every function (per AI_GUIDE.md)
 - **Commit:** "T2: create UPS battery reader module"
 
 ---

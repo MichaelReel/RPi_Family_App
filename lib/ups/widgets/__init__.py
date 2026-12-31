@@ -1,0 +1,1 @@
+"""UPS widget package."""
