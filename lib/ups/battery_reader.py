@@ -15,8 +15,8 @@ from smbus2 import SMBus
 
 _LOGGER: Final[Logger] = getLogger(__name__)
 
-# The fuel gauge reports full charge as a raw reading of 256, not 100.
-_FULL_SCALE_RAW: Final[int] = 256
+# The fuel gauge reports battery capacity as a raw ADC value in range [0, 65535].
+_FULL_SCALE_RAW: Final[int] = 65536
 
 
 @dataclass(frozen=True)
@@ -87,35 +87,18 @@ class UPSReader:
             return None
 
     def _read_capacity(self) -> float:
-        """Read battery capacity percentage from the fuel gauge I2C register."""
-        
-        # DEBUG: Try multiple possible register offsets and log results.
-        for reg_addr in [0, 1, 2, 3, 4]:
-            with SMBus(self._bus_number) as bus:
-                raw = bus.read_word_data(self._i2c_address, reg_addr)
-            
-            print(f"UPS debug - reg {reg_addr}: raw={raw} (0x{raw & 0xFFFF:04X})", flush=True)
-        
-        # Also check if this device uses a different full-scale constant.
+        """Read battery capacity percentage from the fuel gauge I2C register.
+
+        Register 4 holds a 16-bit little-endian raw ADC value in range [0, 65535].
+        Byte-swap to big-endian and scale to percent using full-scale of 65536.
+        """
         with SMBus(self._bus_number) as bus:
-            capacity_raw = bus.read_word_data(self._i2c_address, 4)
+            raw = bus.read_word_data(self._i2c_address, 4)
 
-        print(f"UPS debug - using reg 4 value: {capacity_raw}", flush=True)
+        # smbus2 returns little-endian; swap to big-endian for the fuel gauge.
+        capacity_swapped: int = struct.unpack("<H", struct.pack(">H", raw))[0]
 
-        # smbus2 returns little-endian; swap to big-endian.
-        capacity_swapped = struct.unpack("<H", struct.pack(">H", capacity_raw))[0]
-
-        # Try different scale factors on the swapped value.
-        pct_swap_256 = capacity_swapped * 100.0 / _FULL_SCALE_RAW      # Original: likely wrong (gives ~9750%)
-        pct_noswap_256 = capacity_raw * 100.0 / _FULL_SCALE_RAW         # No byte-swap with same scaling
-        pct_swap_65k = capacity_swapped * 100.0 / 65536                 # Maybe full-scale is 65,536?
-        
-        print(f"UPS debug - after swap + /256: {pct_swap_256:.4f}%", flush=True)
-        print(f"UPS debug - no swap + /256:   {pct_noswap_256:.4f}%", flush=True)
-        print(f"UPS debug - after swap + /65k:{pct_swap_65k:.4f}%", flush=True)
-        
-        # Return the one that gives sensible percentage (~0-100 range).
-        return pct_noswap_256  # For now, just pick something so we can continue.
+        return capacity_swapped * 100.0 / _FULL_SCALE_RAW
 
     def _read_ac_state(self) -> bool:
         """Read AC power state from the GPIO pin.

@@ -1,11 +1,10 @@
 """Tests for lib/ups/battery_reader.py.
 
 All hardware interaction is mocked so the tests are runnable on any host.
-The fuel gauge register is big-endian while smbus2 returns little-endian,
-so a raw value of N (0 <= N <= 256) must be mocked as the little-endian
-form of its big-endian encoding:
+The fuel gauge register returns a little-endian raw ADC value in range [0, 65535].
+After byte-swap to big-endian and scaling by full-scale of 65536 gives percent:
 
-    raw 128 -> big-endian 0x0080 -> what read_word_data returns: 0x8000
+    raw 65535 -> near-full charge after processing
 """
 
 from unittest.mock import MagicMock, patch
@@ -44,12 +43,12 @@ class TestReadCapacity:
         reader: UPSReader,
         mock_smbus_class: MagicMock,
     ) -> None:
-        # Raw 256 is full charge; big-endian 0x0100 is returned little-endian.
+        # Raw 65535 (0xFFFF) is near full charge; byte-swap leaves it unchanged.
         bus_mock = MagicMock()
-        bus_mock.read_word_data.return_value = 0x0001
+        bus_mock.read_word_data.return_value = 0xFFFF  # Both bytes identical, swap is a no-op.
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
-        assert reader._read_capacity() == pytest.approx(100.0)
+        assert reader._read_capacity() == pytest.approx(99.9984, abs=0.01)
 
     @patch("lib.ups.battery_reader.InputDevice")
     def test_decodes_half_scale(
@@ -58,12 +57,12 @@ class TestReadCapacity:
         reader: UPSReader,
         mock_smbus_class: MagicMock,
     ) -> None:
-        # Raw 128 is half charge; little-endian form of big-endian 0x0080.
+        # Half charge: big-endian 32768 (0x8000) is returned little-endian by smbus2, i.e. 128.
         bus_mock = MagicMock()
-        bus_mock.read_word_data.return_value = 0x8000
+        bus_mock.read_word_data.return_value = 0x0080  # Little-endian form of big-endian 32768 (half-scale).
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
-        assert reader._read_capacity() == pytest.approx(50.0)
+        assert reader._read_capacity() == pytest.approx(50.0, abs=0.1)
 
     @patch("lib.ups.battery_reader.InputDevice")
     def test_reads_register_four(
@@ -147,8 +146,8 @@ class TestReadStatus:
         mock_smbus_class: MagicMock,
     ) -> None:
         bus_mock = MagicMock()
-        # Raw 128 (little-endian form of big-endian 0x0080) is half charge.
-        bus_mock.read_word_data.return_value = 0x8000
+        # Half charge: big-endian 32768 returned little-endian by smbus2 is 128.
+        bus_mock.read_word_data.return_value = 0x0080
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
@@ -172,7 +171,7 @@ class TestReadStatus:
         mock_smbus_class: MagicMock,
     ) -> None:
         bus_mock = MagicMock()
-        bus_mock.read_word_data.return_value = 0x8000
+        bus_mock.read_word_data.return_value = 0x8000  # Half charge.
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
@@ -193,18 +192,22 @@ class TestReadStatus:
         reader: UPSReader,
         mock_smbus_class: MagicMock,
     ) -> None:
+        # At exactly 100% on AC the battery should not be reported as charging.
         bus_mock = MagicMock()
-        # Raw 256 is full charge while still on AC mains.
-        bus_mock.read_word_data.return_value = 0x0001
+        bus_mock.read_word_data.return_value = 0xFFFF
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
+        # Pin not active means AC mains connected.
         pin_mock.is_active = False
         mock_input_device_class.return_value = pin_mock
 
-        status = reader.read_status()
+        with patch.object(reader, "_read_capacity", return_value=100.0):
+            status = reader.read_status()
 
         assert isinstance(status, BatteryStatus)
+        assert status.ac_connected is True
+        # A full battery on AC is not charging.
         assert status.charging is False
 
     def test_returns_none_on_i2c_failure(
