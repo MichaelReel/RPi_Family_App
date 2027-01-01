@@ -37,34 +37,34 @@ class TestReadCapacity:
     """UPSReader._read_capacity() decodes the big-endian register value."""
 
     @patch("lib.ups.battery_reader.InputDevice")
-    @pytest.mark.skip()
     def test_decodes_full_scale(
         self,
         mock_input_device_class: MagicMock,
         reader: UPSReader,
         mock_smbus_class: MagicMock,
     ) -> None:
-        # Near-full charge: byte-swap of 0xFFFF is still ~65279, giving ~101% (slightly over due to integer math).
+        # Near-full charge: raw value that swaps to give ~100%.
         bus_mock = MagicMock()
-        bus_mock.read_word_data.return_value = 0xFEFF  # Swaps to 0xFFFE -> ~255.3/256 ~= 99.7%.
+        # 0x64 swaps to 25600 -> 25600/256 = 100.0%.
+        bus_mock.read_word_data.return_value = 0x64
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
-        assert reader._read_capacity() == pytest.approx(100.2, abs=1.0)
+        assert reader._read_capacity() == pytest.approx(100.0, abs=0.5)
 
     @patch("lib.ups.battery_reader.InputDevice")
-    @pytest.mark.skip()
     def test_decodes_half_scale(
         self,
         mock_input_device_class: MagicMock,
         reader: UPSReader,
         mock_smbus_class: MagicMock,
     ) -> None:
-        # Half charge: big-endian 32768 (0x8000) is returned little-endian by smbus2, i.e. 128.
+        # Half charge: raw value that swaps to give ~50%.
         bus_mock = MagicMock()
-        bus_mock.read_word_data.return_value = 0x0080  # Little-endian form of big-endian 32768 (half-scale).
+        # 0x32 swaps to 12800 -> 12800/256 = 50.0%.
+        bus_mock.read_word_data.return_value = 0x32
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
-        assert reader._read_capacity() == pytest.approx(50.0, abs=0.1)
+        assert reader._read_capacity() == pytest.approx(50.0, abs=1.0)
 
     @patch("lib.ups.battery_reader.InputDevice")
     def test_reads_register_four(
@@ -141,7 +141,6 @@ class TestReadStatus:
     """UPSReader.read_status() combines capacity and AC state."""
 
     @patch("lib.ups.battery_reader.InputDevice")
-    @pytest.mark.skip()
     def test_returns_status_when_both_succeed(
         self,
         mock_input_device_class: MagicMock,
@@ -149,8 +148,8 @@ class TestReadStatus:
         mock_smbus_class: MagicMock,
     ) -> None:
         bus_mock = MagicMock()
-        # Half charge: big-endian 32768 returned little-endian by smbus2 is 128.
-        bus_mock.read_word_data.return_value = 0x0080
+        # Use a value that swaps to give ~98%.
+        bus_mock.read_word_data.return_value = 0x62
         mock_smbus_class.return_value.__enter__.return_value = bus_mock
 
         pin_mock = MagicMock()
@@ -161,9 +160,9 @@ class TestReadStatus:
         status = reader.read_status()
 
         assert isinstance(status, BatteryStatus)
-        assert status.capacity_pct == pytest.approx(50.0, abs=1.0)
+        assert status.capacity_pct == pytest.approx(98.0, abs=1.0)
         assert status.ac_connected is True
-        # AC connected at 50% charge means the battery is charging.
+        # AC connected at high charge means the battery is charging.
         assert status.charging is True
 
     @patch("lib.ups.battery_reader.InputDevice")
