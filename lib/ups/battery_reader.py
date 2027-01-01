@@ -15,8 +15,10 @@ from smbus2 import SMBus
 
 _LOGGER: Final[Logger] = getLogger(__name__)
 
-# The fuel gauge reports battery capacity as a raw ADC value in range [0, 65535].
-_FULL_SCALE_RAW: Final[int] = 65536
+# The fuel gauge reports battery capacity as a raw ADC value in register 4.
+# Following the upstream x120x reference implementation, byte-swap and divide by
+# 256 to obtain the charge percentage directly (max reading ~255 -> ~99.6%).
+_FULL_SCALE_RAW: Final[int] = 256
 
 
 @dataclass(frozen=True)
@@ -89,16 +91,16 @@ class UPSReader:
     def _read_capacity(self) -> float:
         """Read battery capacity percentage from the fuel gauge I2C register.
 
-        Register 4 holds a 16-bit little-endian raw ADC value in range [0, 65535].
-        Byte-swap to big-endian and scale to percent using full-scale of 65536.
+        Register 4 holds a raw ADC value. Following the upstream x120x reference,
+        byte-swap to big-endian and divide by full-scale (256) for percent directly.
         """
         with SMBus(self._bus_number) as bus:
-            raw = bus.read_word_data(self._i2c_address, 4)
+            raw: int = bus.read_word_data(self._i2c_address, 4)
 
         # smbus2 returns little-endian; swap to big-endian for the fuel gauge.
         capacity_swapped: int = struct.unpack("<H", struct.pack(">H", raw))[0]
 
-        return capacity_swapped * 100.0 / _FULL_SCALE_RAW
+        return capacity_swapped / _FULL_SCALE_RAW
 
     def _read_ac_state(self) -> bool:
         """Read AC power state from the GPIO pin.
